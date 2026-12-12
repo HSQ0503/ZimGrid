@@ -1,5 +1,8 @@
 import Link from "next/link";
 import { io } from "next/cache";
+import News from "@/components/News";
+import { articles, briefingContext, storedBriefing } from "@/server/news";
+import { recentForecasts } from "@/server/forecast";
 import { Suspense } from "react";
 import { ArrowUpRight, ArrowDownRight, SunMedium, CloudSun, Moon, Waves, Zap, Info, Factory, Wind, Droplets, Activity, CalendarDays } from "lucide-react";
 import LakePlot, { recentSeries } from "@/components/LakePlot";
@@ -78,13 +81,20 @@ function Stations({grid,other}:{grid:Generation;other:Generation}) {
 function Conditions({rows}:{rows:Row[]}) {
   const flow = rows.find(r=>r.entity==="Victoria Falls"), discharge = rows.find(r=>r.kind==="discharge");
   return <section className="panel conditions"><h2><Droplets size={19} className="blue"/> Water flows</h2>
-    {[[flow,"Victoria Falls inflow","flowM3s"],[discharge,"Turbine discharge","turbineM3s"],[discharge,"Spillage","spillageM3s"]].map(tuple=>{
+    {[[flow,"Victoria Falls river flow","flowM3s"],[discharge,"Turbine discharge","turbineM3s"],[discharge,"Spillage","spillageM3s"]].map(tuple=>{
       const [row,label,key] = tuple as [Row | undefined,string,string];
       return <div key={label} className="flow"><div className="between"><span>{label}</span><b>{row ? fmt(Number(row.metrics[key]))+" m³/s" : "No data"}</b></div>
         {row && <p className="sub"><a href={row.url}>ZRA ↗</a> · {freshness(row)}</p>}</div>;
     })}
     <p className="sub">Victoria Falls is an upstream gauge. Discharge and spillage cover both Zambia and Zimbabwe.</p>
   </section>;
+}
+
+async function Updates({rows, history}: {rows:Row[]; history:Awaited<ReturnType<typeof lakeHistory>>}) {
+  const [items,forecasts] = await Promise.all([optional(articles()),optional(recentForecasts(1))]);
+  const {id} = briefingContext(rows,history,items??[],forecasts?.[0],new Date().toISOString());
+  const brief = items && await optional(storedBriefing(id));
+  return <News items={items} brief={brief??null}/>;
 }
 
 async function Dashboard() {
@@ -101,7 +111,10 @@ async function Dashboard() {
     {!data && <p role="alert" className="warning">The data service is unavailable. Please try again shortly.</p>}
     <div className="dashboard">
       <Output grid={grid}/><Reservoir lake={rows.find(r=>r.kind==="lake")} history={history??[]}/>
-      <Stations grid={grid} other={other}/><div className="stack"><Conditions rows={rows}/></div>
+      <div className="stack"><Stations grid={grid} other={other}/><Conditions rows={rows}/></div>
+      <div className="stack"><Suspense fallback={<p className="panel sub">Checking notices…</p>}>
+        <Updates rows={rows} history={history??[]}/>
+      </Suspense></div>
     </div>
   </>;
 }

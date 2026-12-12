@@ -1,0 +1,8 @@
+.brief {background:linear-gradient(150deg,#122824,var(--panel) 75%);border-color:#27483e}
+.brief>p,.notices article>p:first-of-type {font-size:15px;color:#d5e1e8;line-height:1.7;margin:14px 0}
+.brief>div:last-child {font-size:12px;flex-wrap:wrap;gap:6px}
+.tag {color:var(--mint);background:#65f0bc10;font-size:11px;font-weight:700;border-radius:6px;padding:4px 8px;white-space:nowrap}
+.notices article,.notices>p {border-top:1px solid var(--line);margin-top:16px;padding-top:16px}
+.notices h3 {font-size:16px}
+.notices article>p:first-of-type {margin:6px 0}
+.link {font-size:13px;display:inline-flex;align-items:center;min-height:44px;margin:6px 0 -12px;color:var(--mint)}
