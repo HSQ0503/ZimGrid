@@ -1,0 +1,218 @@
+.curve {
+  container-type: inline-size;
+  font-size: 13px;
+  --axis: 46px;
+  --graph-height: clamp(174px, 14vw, 234px);
+}
+.readout {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 20px 0 28px;
+}
+.readout > div + div {
+  padding-left: clamp(12px, 3.4cqw, 30px);
+  border-left: 1px solid var(--line);
+}
+.readout dt {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--subtle);
+  font-size: 13px;
+  font-weight: 540;
+}
+.readout i {
+  width: 13px;
+  border-top: 2px solid var(--blue);
+}
+.readout i.supply {
+  border-top: 2px dashed var(--mint);
+}
+.readout i.gap {
+  width: 11px;
+  height: 10px;
+  border: 0;
+  background: repeating-linear-gradient(-45deg, var(--amber) 0 1.4px, transparent 1.4px 3.6px);
+}
+.readout dd {
+  font-size: clamp(26px, 5cqw, 36px);
+  letter-spacing: -0.042em;
+  line-height: 1.18;
+  font-weight: 600;
+  margin-top: 6px;
+  white-space: nowrap;
+}
+.readout small {
+  color: var(--muted);
+  font-size: 13px;
+  letter-spacing: 0;
+  font-weight: 520;
+}
+.readout > div:last-child dd {
+  color: var(--amber);
+}
+.chart {
+  height: var(--graph-height);
+  margin: 0 16px 34px var(--axis);
+  position: relative;
+}
+.gridline {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  left: calc(-1 * var(--axis));
+  right: 0;
+  gap: 10px;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font: 12px var(--mono);
+}
+.gridline:after {
+  content: "";
+  width: calc(100% - var(--axis));
+  border-top: 1px dashed var(--line);
+}
+.chart svg {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: visible;
+}
+.cursor {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 1px;
+  border-left: 1px dashed rgb(209 221 232 / 0.38);
+}
+.cursor i {
+  position: absolute;
+  left: -0.5px;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  border-radius: 100%;
+  background: var(--blue);
+  border: 2px solid var(--panel);
+  outline: 1px solid var(--blue);
+}
+.cursor .supplyPoint {
+  background: var(--mint);
+  outline-color: var(--mint);
+}
+.hour {
+  position: absolute;
+  bottom: -27px;
+  transform: translateX(-50%);
+  font: 12px var(--mono);
+  color: var(--muted);
+}
+.chart input {
+  position: absolute;
+  inset: -8px;
+  width: calc(100% + 16px);
+  height: calc(100% + 16px);
+  opacity: 0;
+  cursor: crosshair;
+}
+.chart:focus-within {
+  outline: 2px solid var(--blue);
+  outline-offset: 8px;
+}
+.when {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--subtle);
+  font: 12px var(--mono);
+  min-height: 38px;
+}
+.when button {
+  position: relative;
+  color: var(--mint);
+  font:
+    560 12px "Manrope Variable",
+    sans-serif;
+  min-height: 32px;
+}
+.when button:disabled {
+  color: var(--muted);
+}
+.when button::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.when button:enabled:hover {
+  text-decoration: underline;
+}
+.curve details {
+  border-top: 1px solid var(--line);
+  margin-top: 6px;
+}
+.curve summary {
+  font-size: 13px;
+}
+@container (max-width:520px) {
+  .chart {
+    --axis: 39px;
+    --graph-height: 165px;
+  }
+  .hour,
+  .gridline {
+    font-size: 11px;
+  }
+  .hour[data-extra="true"] {
+    display: none;
+  }
+  .readout {
+    margin: 16px 0 25px;
+    grid-template-columns: 0.94fr 1.15fr 0.85fr;
+  }
+  .readout > div + div {
+    border: 0;
+    padding: 0;
+  }
+  .readout dt {
+    gap: 4px;
+    font-size: clamp(10px, 3.3cqw, 12px);
+  }
+  .readout dd {
+    font-size: clamp(18px, 6.5cqw, 26px);
+  }
+  .readout i,
+  .readout i.gap {
+    width: 9px;
+  }
+  .readout small {
+    font-size: 10px;
+  }
+  .curve th,
+  .curve td {
+    font-size: 11px;
+  }
+}
+@container (max-width:310px) {
+  .readout dt {
+    display: block;
+  }
+  .readout i {
+    display: block;
+    margin-bottom: 5px;
+  }
+  .readout i.gap {
+    height: 2px;
+    background: var(--amber);
+  }
+  .readout small {
+    font-size: 9px;
+  }
+  .chart {
+    --graph-height: 145px;
+  }
+  .curve th,
+  .curve td {
+    font-size: 10px;
+  }
+}

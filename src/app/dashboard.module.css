@@ -1,0 +1,371 @@
+.heading,
+.title,
+.weather,
+.link,
+.source,
+.source a,
+.level,
+.level span,
+.storage,
+.disagreement {
+  display: flex;
+  align-items: center;
+}
+.heading {
+  gap: 20px;
+  min-height: 44px;
+  margin: 0 0 20px;
+}
+.title {
+  gap: 18px;
+  margin-right: auto;
+}
+.title > span {
+  color: var(--muted);
+  font-size: 13px;
+  border-left: 1px solid var(--line);
+  padding-left: 18px;
+}
+.weather {
+  gap: 8px;
+  color: var(--subtle);
+  font-size: 13px;
+  min-height: 44px;
+  justify-items: end;
+}
+.weather small {
+  color: var(--muted);
+  font-size: 12px;
+}
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(308px, 1fr);
+  gap: var(--gap);
+}
+.dashboard h2 {
+  line-height: 1.5;
+}
+.left,
+.right {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+  min-width: 0;
+}
+.dashboard > section,
+.lake {
+  display: flex;
+  flex-direction: column;
+  padding-block: calc(var(--pad) - 3px) 0;
+}
+.link {
+  font-size: 13px;
+  color: var(--muted);
+  gap: 4px;
+  position: relative;
+}
+.link:before,
+.source a:before {
+  content: "";
+  position: absolute;
+  inset: -12px -6px;
+}
+.link:hover,
+.source a:hover {
+  color: var(--mint);
+}
+.source {
+  border-top: 1px solid var(--rule);
+  justify-content: space-between;
+  min-height: 46px;
+  font-size: 12px;
+  color: var(--muted);
+  gap: 6px;
+  margin-top: auto;
+}
+.balance .source {
+  margin-top: 4px;
+}
+.source a {
+  color: var(--subtle);
+  gap: 3px;
+  position: relative;
+}
+.level {
+  gap: 14px;
+  margin: 14px 0 8px;
+}
+.level p {
+  font-size: 32px;
+  letter-spacing: -0.045em;
+  line-height: 1.25;
+}
+.level strong {
+  font-weight: 600;
+}
+.level p small {
+  font-size: 16px;
+  color: var(--muted);
+  letter-spacing: 0;
+}
+.level span {
+  font-size: 13px;
+  gap: 2px;
+  color: var(--blue);
+}
+.storage {
+  justify-content: space-between;
+  font-size: 13px;
+  color: var(--subtle);
+  margin-block: 16px 12px;
+}
+.storage b {
+  color: var(--text);
+  font-size: 15px;
+  font-weight: 620;
+}
+.lake :global(.spark svg) {
+  display: block;
+  width: 100%;
+  overflow: visible;
+}
+.lake :global(.spark .sub) {
+  font-size: 12px;
+}
+.stations {
+  padding-bottom: 0;
+}
+.stations table {
+  margin-top: 6px;
+  table-layout: fixed;
+}
+.stations th:first-child {
+  width: 48%;
+  color: var(--subtle);
+}
+.stations th,
+.stations td {
+  padding: 10px 0;
+}
+.stations thead th,
+.stations thead th:first-child {
+  color: var(--muted);
+  font-size: 12px;
+}
+.stations thead th {
+  padding: 6px 0;
+  vertical-align: bottom;
+}
+.stations thead th:first-child {
+  padding-bottom: 10px;
+}
+.stations thead a {
+  display: inline-flex;
+  min-height: 44px;
+  min-width: 44px;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+}
+.stations thead a span {
+  display: flex;
+  gap: 2px;
+  align-items: center;
+  font-weight: 630;
+  color: var(--text);
+}
+.stations thead a:hover span {
+  color: var(--mint);
+}
+.stations thead small {
+  font-size: 11px;
+  white-space: nowrap;
+}
+.stations td small {
+  display: block;
+  color: var(--muted);
+  font:
+    11px "Manrope Variable",
+    sans-serif;
+}
+.stations tfoot th:first-child {
+  color: var(--text);
+}
+.stations tfoot tr {
+  border-bottom: 0;
+}
+.dates {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 16px;
+  margin-block: 1px 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.disagreement {
+  padding: 13px var(--pad);
+  margin: 0 calc(0px - var(--pad));
+  border-top: 1px solid var(--rule);
+  font-size: 12px;
+  color: var(--muted);
+  gap: 10px;
+  align-items: flex-start;
+}
+.disagreement svg,
+.disagreement strong {
+  color: var(--amber);
+}
+.disagreement svg {
+  margin-top: 2px;
+}
+.flows > div {
+  border-bottom: 1px solid var(--rule);
+  padding: 14px 0;
+  color: var(--subtle);
+  font-size: 13px;
+}
+.flows b {
+  font: 14px var(--mono);
+  color: var(--text);
+}
+.flows p {
+  font-size: 12px;
+  margin-top: 4px;
+}
+.flows > p {
+  margin-top: 14px;
+}
+@media (max-width: 1150px) {
+  .title {
+    gap: 12px;
+  }
+  .title > span {
+    padding-left: 12px;
+  }
+  .weather {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    column-gap: 6px;
+    row-gap: 0;
+  }
+  .weather small {
+    grid-column: 1/3;
+  }
+  .heading {
+    gap: 14px;
+  }
+}
+@media (max-width: 870px) {
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .left,
+  .right {
+    display: contents;
+  }
+  .balance {
+    order: 1;
+  }
+  .output {
+    order: 2;
+  }
+  .stations {
+    order: 3;
+  }
+  .lake {
+    order: 4;
+  }
+  .left > section:not(.stations) {
+    order: 5;
+  }
+  .flows {
+    order: 6;
+  }
+  .lake :global(.spark svg) {
+    max-height: 128px;
+  }
+}
+@media (max-width: 660px) {
+  .heading {
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .title {
+    display: grid;
+    gap: 3px;
+  }
+  .title > span {
+    border-left: none;
+    padding: 0;
+    font-size: 12px;
+  }
+  .weather {
+    font-size: 12px;
+    justify-items: end;
+    column-gap: 5px;
+  }
+  .weather svg {
+    grid-row: 1;
+    grid-column: 1;
+  }
+  .weather small {
+    grid-column: 1/3;
+    font-size: 10px;
+  }
+  .dashboard h2 {
+    font-size: 15px;
+  }
+  .link {
+    font-size: 12px;
+  }
+  .stations th,
+  .stations td {
+    font-size: 13px;
+  }
+  .stations th:first-child {
+    width: 50%;
+  }
+  .dates {
+    gap: 4px 12px;
+    margin-top: 6px;
+  }
+  .source {
+    font-size: 11px;
+  }
+  .level {
+    margin: 12px 0;
+  }
+}
+@media (max-width: 360px) {
+  .heading {
+    gap: 8px;
+  }
+  .heading h1 {
+    font-size: 19px;
+  }
+  .weather small {
+    font-size: 10px;
+  }
+  .weather svg {
+    display: none;
+  }
+  .weather span {
+    grid-column: 1/3;
+  }
+  .link {
+    font-size: 11px;
+  }
+  .stations th,
+  .stations td {
+    font-size: 12px;
+  }
+  .stations th:first-child {
+    width: 42%;
+  }
+  .dashboard h2 {
+    font-size: 14px;
+  }
+  .source {
+    font-size: 11px;
+  }
+}

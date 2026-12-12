@@ -1,6 +1,5 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { AlertCircle } from "lucide-react";
 import Simulator from "@/components/scenario/Simulator";
 import styles from "@/components/scenario/Simulator.module.css";
 import { age, stamp } from "@/lib/time";
@@ -27,10 +26,14 @@ async function Calculator() {
     )
   ) {
     return (
-      <p className={styles.empty} role="status">
-        <AlertCircle aria-hidden size={20} />
-        No complete ZPC station data. The simulator needs all four readings to set its starting values.
-      </p>
+      <div className={styles.empty} role="status">
+        <h2>Station data unavailable</h2>
+        <p>
+          {rows
+            ? "The simulator needs all four ZPC station readings. The latest set is incomplete."
+            : "We couldn’t load the station readings. Try again in a few minutes."}
+        </p>
+      </div>
     );
   }
   const { collected_at: collected, url } = reference.row;
@@ -45,23 +48,29 @@ async function Calculator() {
           demandMw: sapp.peakMw,
         }}
       />
-      <aside className={styles.notes} aria-label="Inputs and assumptions">
+      <aside className={styles.notes} aria-label="Starting values and assumptions">
         <div>
-          <h2>Starting values</h2>
+          <h3>Station output</h3>
           <p>
-            <a href={url}>ZPC</a> lists generation without an observation time. We fetched it{" "}
+            We checked <a href={url}>ZPC</a>{" "}
             <time dateTime={collected} title={stamp(collected)}>
               {age(collected)}
             </time>
-            . Thermal combines both Hwange entries.
+            . The readings are undated. Hwange includes units 1–8.
           </p>
         </div>
         <div>
-          <h2>What this assumes</h2>
+          <h3>Demand and imports</h3>
           <p>
-            Demand and imports start at <a href={sapp.url}>SAPP’s {sapp.period} estimates</a> for potential
-            peak demand and firm imports. Actual flows vary. This calculation ignores grid losses, reserves
-            and local transmission limits.
+            Starting values use <a href={sapp.url}>SAPP’s {sapp.period} estimates</a> of potential peak demand
+            and firm imports.
+          </p>
+        </div>
+        <div>
+          <h3>Model limits</h3>
+          <p>
+            This national estimate excludes losses, reserves and local grid constraints. It cannot predict
+            individual outages.
           </p>
         </div>
       </aside>
@@ -74,7 +83,7 @@ export default function SimulatorPage() {
     <section className={styles.page}>
       <h1>Grid simulator</h1>
       <p className={styles.intro}>
-        Adjust supply and demand to see how Zimbabwe’s power balance could change.
+        Adjust generation, imports and demand to see the estimated shortfall or surplus.
       </p>
       <Suspense
         fallback={

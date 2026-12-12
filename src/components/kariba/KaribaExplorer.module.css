@@ -1,77 +1,120 @@
 .panel {
+  --overlay: color-mix(in oklch, var(--bg) 92%, transparent);
+  --hairline: rgb(255 255 255 / 0.14);
   margin: 0;
   overflow: hidden;
-  border: 1px solid #253442;
-  border-radius: 16px;
-  background: #101924;
-  color: #f3f7fa;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--text);
   font-variant-numeric: tabular-nums;
   container-type: inline-size;
 }
 .view {
   position: relative;
   isolation: isolate;
-  background: linear-gradient(165deg, #0b151f 10%, #314b60 65%, #548195);
-  height: clamp(345px, 45cqw, 550px);
+  background: color-mix(in oklch, var(--panel), var(--blue) 8%);
+  height: clamp(300px, 37cqw, 480px);
 }
-.view::after {
+.reading,
+.switch,
+.tag,
+.hint,
+.section span {
   position: absolute;
-  content: "";
-  inset: 0;
-  background: radial-gradient(ellipse at top left, #07101af5 0%, #07101aad 12%, transparent 45%);
+  background: var(--overlay);
+  border: 1px solid var(--hairline);
+  border-radius: 5px;
+  font-size: 12px;
+  line-height: 1.45;
+}
+.reading,
+.switch {
+  z-index: 2;
+  top: 16px;
+}
+.reading,
+.tag,
+.hint,
+.section span {
   pointer-events: none;
 }
-.reading, .switch { position: absolute; z-index: 2; top: clamp(14px, 2.5cqw, 28px) }
 .reading {
-  left: clamp(14px, 2.5cqw, 28px);
+  left: 16px;
   display: grid;
-  gap: 3px;
-  font-size: clamp(12px, 1.3cqw, 14px);
-  text-shadow: 0 1px 4px #05161c;
-  pointer-events: none;
+  gap: 2px;
+  padding: 8px 12px;
 }
-.reading time { font-family: var(--mono, monospace); color: #bcd5e5 }
-.reading strong { font-size: clamp(26px, 4cqw, 46px); font-weight: 600; letter-spacing: -.04em; line-height: 1.17 }
-.reading small { font-size: .56em; color: #b6d9ea }
-.reading span { color: #e1f2f8 }
+.reading time {
+  font-family: var(--mono);
+  font-size: 13px;
+}
+.reading span {
+  color: var(--muted);
+}
+/* Both views already label the selected elevation at the waterline. */
+.reading strong {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
 .switch {
   display: flex;
-  right: clamp(14px, 2.5cqw, 28px);
-  background: #07101de0;
-  border: 1px solid #405568;
-  border-radius: 10px;
+  right: 16px;
   overflow: hidden;
 }
 .panel button {
   cursor: pointer;
-  color: #deedf5;
+  color: var(--text);
   background: transparent;
   height: 44px;
   min-width: 44px;
   display: grid;
   place-items: center;
+  padding-inline: 12px;
 }
-.switch button { font-size: 13px; font-weight: 600; padding: 0 15px }
-.panel button:hover:enabled { color: #fff; background: #305069 }
-.panel button[aria-pressed="true"] { color: #65f0bc; background: #163b41 }
-.panel button:disabled { cursor: default; color: #6f879a }
-.panel button:focus-visible, .panel input:focus-visible, .drag:focus-visible {
-  outline: 2px solid #65f0bc;
+.switch button {
+  font-weight: 600;
+}
+.switch button + button {
+  border-left: 1px solid var(--hairline);
+}
+.panel button[aria-pressed="true"] {
+  color: var(--blue);
+  background: color-mix(in oklch, var(--blue) 17%, var(--panel));
+}
+.panel button:disabled {
+  cursor: default;
+  color: var(--muted);
+}
+.panel button:hover:enabled {
+  background: color-mix(in oklch, var(--text) 16%, var(--panel));
+}
+.panel button:active:enabled {
+  background: color-mix(in oklch, var(--text) 23%, var(--panel));
+}
+.panel :is(button, input, canvas):focus-visible {
+  outline: 2px solid var(--mint);
   outline-offset: -3px;
 }
-.model, .drag, .section { position: absolute; inset: 0 }
-.drag canvas { cursor: grab; touch-action: pan-y }
-.drag canvas:active { cursor: grabbing }
-.drag canvas:focus-visible { outline: 2px solid #65f0bc; outline-offset: -4px }
-.guides { position: absolute; inset: 0; pointer-events: none; filter: drop-shadow(0 1px 2px #0a1f2d) }
-.tag, .hint {
+.model,
+.drag,
+.section,
+.guides {
   position: absolute;
+  inset: 0;
+}
+.drag canvas {
+  cursor: grab;
+  touch-action: pan-y;
+}
+.drag canvas:active {
+  cursor: grabbing;
+}
+.guides {
   pointer-events: none;
-  color: #f3f7fa;
-  background: #081520eb;
-  border-radius: 7px;
-  font-size: 12px;
-  padding: 7px 10px;
 }
 .tag {
   right: 16px;
@@ -79,35 +122,76 @@
   transform: translateY(-50%);
   display: grid;
   gap: 2px;
+  padding: 6px 9px;
 }
-.tag b { font-family: var(--mono, monospace); font-size: 14px; line-height: 1.3 }
-.hint { left: 16px; bottom: 16px }
+.tag b {
+  font: 600 13px/1.25 var(--mono);
+}
+.hint {
+  left: 16px;
+  bottom: 14px;
+  padding: 5px 9px;
+}
 .section span {
-  position: absolute;
-  left: clamp(14px, 2.5cqw, 28px);
-  font-size: clamp(11px, 1.4cqw, 15px);
+  left: 16px;
   white-space: nowrap;
   transform: translateY(-50%);
-  background: #091520ed;
-  padding: 5px 8px;
-  border-radius: 5px;
+  padding: 4px 7px;
 }
-.section b { font-weight: 600; font-family: var(--mono, monospace); margin-left: 3px }
-.high { top: 31.905% }
-.low { top: 77.62%; color: #ffbf6b }
-.section .dead { top: 87%; font-size: 12px; background: none; color: #daeaf5; text-shadow: 0 1px 3px #081720 }
-.section .surface { left: auto; right: 5%; color: #97eeff; font-size: clamp(12px, 2cqw, 20px) }
-.section .surface b { margin: 0 }
-.timeline { padding: 10px clamp(12px, 2.5cqw, 28px) 16px; border-top: 1px solid #253442 }
-.track, .endpoints { display: flex; align-items: center; justify-content: space-between }
-.track { gap: 8px }
-.track button { border-radius: 50%; border: 1px solid #324352 }
+.section b {
+  font-weight: 600;
+  font-family: var(--mono);
+  margin-left: 3px;
+}
+.high {
+  top: 31.905%;
+}
+.low {
+  top: 77.62%;
+  color: var(--amber);
+}
+.section .dead {
+  top: 87%;
+  background: none;
+  border: none;
+}
+.section .surface {
+  left: auto;
+  right: 16px;
+  color: var(--blue);
+  font-size: 14px;
+}
+.section .surface b {
+  margin: 0;
+}
+.timeline {
+  padding: 6px 16px 12px;
+  border-top: 1px solid var(--line);
+}
+.track,
+.endpoints {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.track {
+  gap: 12px;
+}
+.track button {
+  border-radius: 5px;
+  border: 1px solid var(--line);
+}
+.track button:disabled {
+  border-color: transparent;
+  opacity: 0.6;
+}
 .track input {
   appearance: none;
   cursor: pointer;
-  background: linear-gradient(#52cfff, #52cfff) left center no-repeat,
-              linear-gradient(#486170, #486170) left center no-repeat;
-  accent-color: #52cfff;
+  background:
+    linear-gradient(var(--blue), var(--blue)) left center no-repeat,
+    linear-gradient(var(--line), var(--line)) left center no-repeat;
+  accent-color: var(--blue);
   width: 100%;
   margin: 0;
   height: 44px;
@@ -115,28 +199,71 @@
 }
 .track input::-webkit-slider-thumb {
   appearance: none;
-  width: 18px;
-  height: 18px;
-  background: #101924;
-  border: 4px solid #72dbff;
+  width: 16px;
+  height: 16px;
+  background: var(--panel);
+  border: 4px solid var(--blue);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #52cfff24;
 }
 .track input::-moz-range-thumb {
-  width: 10px;
-  height: 10px;
-  background: #101924;
-  border: 4px solid #72dbff;
+  width: 8px;
+  height: 8px;
+  background: var(--panel);
+  border: 4px solid var(--blue);
   border-radius: 50%;
-  box-shadow: 0 0 0 4px #52cfff24;
+}
+.track input:active::-webkit-slider-thumb {
+  background: var(--blue);
+}
+.track input:active::-moz-range-thumb {
+  background: var(--blue);
 }
 @media (forced-colors: active) {
-  .track input { appearance: auto }
+  .track input {
+    appearance: auto;
+  }
 }
-.endpoints { color: #c6d7e4; font-family: var(--mono, monospace); font-size: 12px; padding: 0 52px }
-.timeline p { font-size: 12px; color: #a4b6c5; margin: 10px 0 0; line-height: 1.5 }
+.endpoints {
+  color: var(--muted);
+  font: 11px/1.5 var(--mono);
+  padding-inline: 56px;
+  margin-top: -5px;
+  pointer-events: none;
+}
+.timeline p {
+  font-size: 12px;
+  color: var(--muted);
+  margin-top: 8px;
+  line-height: 1.5;
+}
 @container (width < 540px) {
-  .endpoints { padding: 8px 0 0 }
-  .reading { gap: 2px }
-  .track { gap: 5px }
+  .view {
+    height: 280px;
+  }
+  .reading {
+    left: 10px;
+    top: 10px;
+    gap: 0;
+    padding: 5px 7px;
+  }
+  .section span {
+    left: 10px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .section .surface {
+    left: auto;
+    right: 10px;
+    font-size: 12px;
+  }
+  .track {
+    gap: 6px;
+  }
+  .endpoints {
+    padding: 0;
+    margin-top: 4px;
+  }
+  .timeline {
+    padding-inline: 12px;
+  }
 }

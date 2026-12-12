@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { Activity, ArrowUpRight, Clock3, BookOpen } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { latest, db } from "@/server/store";
 import { optional } from "@/server/grid";
 import { age, day, stamp } from "@/lib/time";
@@ -59,13 +59,13 @@ async function Registry() {
     optional(db<{ id: string; attempted_at: string }[]>("sources?select=id,attempted_at")),
   ]);
   return (
-    <div className={styles.registry}>
+    <div className={"panel " + styles.registry}>
       {registry.map(([id, name, schedule, description]) => {
         const row = rows?.find((r) => r.source_id === id);
         const attempt = checks?.find((s) => s.id === id)?.attempted_at;
         const unconfirmed = attempt && (!row || Date.parse(attempt) > Date.parse(row.collected_at) + 60000);
         return (
-          <article className="panel" key={id}>
+          <article key={id}>
             <div className="between">
               <h3>
                 {row ? (
@@ -121,9 +121,7 @@ export default function About() {
         and when we checked them. We can’t tell you when power will go out or return in your neighbourhood.
       </p>
       <section className="panel">
-        <h2>
-          <Clock3 size={20} className="mint" /> How to read the dates
-        </h2>
+        <h2>How to read the dates</h2>
         <div className={styles.dates}>
           <div>
             <h3>Observed</h3>
@@ -144,9 +142,7 @@ export default function About() {
           </div>
         </div>
       </section>
-      <h2>
-        <Activity className="blue" size={20} /> Source checks
-      </h2>
+      <h2>Source checks</h2>
       <p>
         All times use Central Africa Time (UTC+2). If a check fails, the last successful reading keeps its
         original date. Without a valid reading, we show no data. A zero appears only when explicitly reported
@@ -156,9 +152,7 @@ export default function About() {
         <Registry />
       </Suspense>
       <section className="panel prose">
-        <h2>
-          <BookOpen className="mint" size={20} /> Estimates and limits
-        </h2>
+        <h2>Estimates and limits</h2>
         <h3>Power generation and demand</h3>
         <p>
           We add station figures within each report and show disagreements. Domestic generation excludes

@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { ArrowUpRight, CalendarRange, Waves } from "lucide-react";
+import { ArrowUpRight, ChevronDown } from "lucide-react";
 import KaribaExplorer from "@/components/kariba/KaribaExplorer";
 import { recentSeries, type Sample } from "@/components/LakePlot";
 import { day, age, catDate } from "@/lib/time";
@@ -29,13 +29,13 @@ function History({ series }: { series: Sample[] }) {
   const previous = prior.at(-1);
   const difference = previous && last.level - previous.level;
   return (
-    <section className="panel">
-      <h2>
-        <CalendarRange className="blue" size={18} /> Level history
-      </h2>
-      <div className={styles.keys}>
-        <span>Latest period</span>
-        <span>Previous year</span>
+    <section className={`panel ${styles.history}`}>
+      <div className={styles.chartHeading}>
+        <h2>Level history</h2>
+        <div className={styles.keys}>
+          <span>Latest period</span>
+          <span>Previous year</span>
+        </div>
       </div>
       <div
         className={styles.graph}
@@ -44,7 +44,7 @@ function History({ series }: { series: Sample[] }) {
       >
         {[top, (top + bottom) / 2, bottom].map((v, i) => (
           <div key={v} className={styles.axis} style={{ top: i * 50 + "%" }}>
-            {v.toFixed(2)}
+            {v.toFixed(2)} m
           </div>
         ))}
         <svg viewBox="0 0 600 150" preserveAspectRatio="none">
@@ -77,7 +77,7 @@ function History({ series }: { series: Sample[] }) {
           ))}
         </svg>
       </div>
-      <div className="between sub">
+      <div className={styles.dates}>
         <span>{day(current[0].date)}</span>
         <span>{day(last.date)}</span>
       </div>
@@ -91,20 +91,22 @@ function History({ series }: { series: Sample[] }) {
         </p>
       )}
       <details>
-        <summary>Daily observations</summary>
+        <summary>
+          Daily observations <ChevronDown size={15} aria-hidden />
+        </summary>
         <table>
           <thead>
             <tr>
-              <th>Date</th>
-              <th>Level</th>
-              <th>Year prior</th>
+              <th scope="col">Date</th>
+              <th scope="col">Level (m)</th>
+              <th scope="col">Year prior (m)</th>
             </tr>
           </thead>
           <tbody>
             {current.map((s, i) => (
               <tr key={s.date}>
-                <th>{day(s.date)}</th>
-                <td>{s.level.toFixed(2)} m</td>
+                <th scope="row">{day(s.date)}</th>
+                <td>{s.level.toFixed(2)}</td>
                 <td>{prior[i]?.level.toFixed(2) ?? "—"}</td>
               </tr>
             ))}
@@ -115,13 +117,47 @@ function History({ series }: { series: Sample[] }) {
   );
 }
 
+function Allocation() {
+  const { year, bcm, previousBcm } = allocation;
+  const volumes = [
+    { year: year - 1, value: previousBcm },
+    { year, value: bcm },
+  ];
+  const largest = Math.max(bcm, previousBcm);
+  return (
+    <section className={`panel ${styles.allocation}`}>
+      <h2>Water allocation</h2>
+      <p className={styles.note}>Annual water available to generate power in Zambia and Zimbabwe combined.</p>
+      <dl className={styles.volumes}>
+        {volumes.map(({ year, value }) => (
+          <div key={year}>
+            <dt>{year}</dt>
+            <dd>
+              <strong>{value} billion m³</strong>
+              <div className={styles.bar} aria-hidden>
+                <span style={{ width: (value * 100) / largest + "%" }} />
+              </div>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <p className={styles.note}>
+        Less water is available in {year}. Daily output still depends on when operators release it.
+      </p>
+      <a className={styles.source} href={allocation.url}>
+        ZRA communiqué · {day(allocation.meetingDate)} <ArrowUpRight size={15} aria-hidden />
+      </a>
+    </section>
+  );
+}
+
 async function Lake() {
   await io();
   const [history, rows] = await Promise.all([optional(lakeHistory()), optional(latest())]);
   const point = history?.at(-1);
   if (!point || !history)
     return (
-      <p className="panel" role="status">
+      <p className={`panel ${styles.status}`} role="status">
         No lake observations available. <a href={zra}>Check ZRA ↗</a>
       </p>
     );
@@ -133,61 +169,76 @@ async function Lake() {
       r.observed_at &&
       catDate(r.observed_at) === point.date,
   );
+  const inflowM3s = typeof flow?.metrics.flowM3s === "number" ? flow.metrics.flowM3s : null;
   return (
     <>
-      <div className={styles.facts}>
-        <div>
-          <span>Elevation</span>
-          <strong>{point.level.toFixed(2)} m</strong>
-        </div>
-        <div>
-          <span>Usable storage</span>
-          <strong>{point.storage === null ? "—" : point.storage + "%"}</strong>
-        </div>
-        <div>
-          <span>{distance >= 0 ? "Above" : "Below"} minimum</span>
-          <strong>{Math.abs(distance).toFixed(2)} m</strong>
-        </div>
-      </div>
-      <p className="sub">
-        Latest <a href={zra}>ZRA observation ↗</a> · {day(point.date)} · {age(point.date)}
+      <p className={styles.asof}>
+        <span>
+          Latest observation · <time dateTime={point.date}>{day(point.date)}</time> · {age(point.date)}
+        </span>
+        <a href={zra}>
+          ZRA <ArrowUpRight size={14} aria-hidden />
+        </a>
       </p>
+      <dl className={styles.facts} aria-label="Latest Kariba observations">
+        <div>
+          <dt>Lake elevation</dt>
+          <dd>
+            {point.level.toFixed(2)} <span>m</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Usable storage</dt>
+          <dd>
+            {point.storage === null ? (
+              "—"
+            ) : (
+              <>
+                {point.storage.toFixed(2)}
+                <span>%</span>
+              </>
+            )}
+          </dd>
+        </div>
+        <div>
+          <dt>{distance >= 0 ? "Above" : "Below"} minimum</dt>
+          <dd>
+            {Math.abs(distance).toFixed(2)} <span>m</span>
+          </dd>
+        </div>
+        <div>
+          <dt>
+            {flow ? (
+              <a href={flow.url}>
+                Victoria Falls flow <ArrowUpRight size={13} aria-hidden />
+              </a>
+            ) : (
+              "Victoria Falls flow"
+            )}
+          </dt>
+          <dd>
+            {inflowM3s === null ? (
+              "—"
+            ) : (
+              <>
+                {inflowM3s} <span>m³/s</span>
+              </>
+            )}
+          </dd>
+        </div>
+      </dl>
       <KaribaExplorer history={history} />
       <div className={styles.pair}>
         <History series={history} />
-        <section className="panel">
-          <h2>
-            <Waves size={20} className="blue" /> Water allocation
-          </h2>
-          <p className={styles.allocation}>
-            {allocation.bcm} <span>billion m³</span>
-          </p>
-          <p>
-            The {allocation.year} allocation for power generation falls from {allocation.previousBcm} billion
-            m³ in {allocation.year - 1}. Both countries share this volume.
-          </p>
-          <p className={styles.note}>
-            Less water is available to run the turbines over the year. The daily output still depends on when
-            operators release it.
-          </p>
-          <a className={styles.source} href={allocation.url}>
-            ZRA communiqué · {day(allocation.meetingDate)} <ArrowUpRight size={16} />
-          </a>
-        </section>
+        <Allocation />
       </div>
       {point.storage !== null && (
         <>
-          <Scenarios
-            date={point.date}
-            level={point.level}
-            storage={point.storage}
-            inflowM3s={typeof flow?.metrics.flowM3s === "number" ? flow.metrics.flowM3s : null}
-          />
+          <Scenarios date={point.date} level={point.level} storage={point.storage} inflowM3s={inflowM3s} />
           <p className="sub">
             {flow ? (
               <>
-                Victoria Falls gauge · {flow.metrics.flowM3s} m³/s · <a href={flow.url}>ZRA</a> ·{" "}
-                {freshness(flow)}
+                Victoria Falls gauge · <a href={flow.url}>ZRA</a> · {freshness(flow)}
               </>
             ) : (
               "No matching river gauge reading. Scenarios use historical inflows only."

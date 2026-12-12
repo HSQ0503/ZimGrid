@@ -1,4 +1,3 @@
-import { Bell, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { age, day, stamp } from "@/lib/time";
 import { type Article, publishable, articleAge, type Briefing } from "@/server/news";
@@ -11,9 +10,7 @@ export default function News({ items, brief }: { items: Article[] | null; brief:
       {brief && (
         <section className={"panel " + styles.brief} aria-labelledby="brief">
           <div className="between">
-            <h2 id="brief">
-              <Sparkles size={18} className="mint" /> Daily briefing
-            </h2>
+            <h2 id="brief">Daily briefing</h2>
             <span className={styles.tag}>AI summary</span>
           </div>
           <p>{brief.summary}</p>
@@ -32,9 +29,7 @@ export default function News({ items, brief }: { items: Article[] | null; brief:
         </section>
       )}
       <section className={"panel " + styles.notices}>
-        <h2>
-          <Bell size={18} className="blue" /> Public notices
-        </h2>
+        <h2>Public notices</h2>
         {!published.length && (
           <p className="sub">
             {items

@@ -20,7 +20,8 @@ export function Reload() {
       disabled={pending}
       onClick={() => start(() => router.refresh())}
     >
-      <RefreshCw size={17} aria-hidden />
+      <RefreshCw size={15} strokeWidth={1.7} aria-hidden />
+      <span>{pending ? "Updating" : "Refresh"}</span>
     </button>
   );
 }

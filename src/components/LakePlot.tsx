@@ -33,8 +33,8 @@ export default function LakePlot({ series }: { series: Sample[] }) {
       >
         <defs>
           <linearGradient id="water" x2="0" y2="1">
-            <stop stopColor="#52cfff" stopOpacity=".33" />
-            <stop offset="1" stopColor="#52cfff" stopOpacity="0" />
+            <stop stopColor="var(--blue)" stopOpacity=".18" />
+            <stop offset="1" stopColor="var(--blue)" stopOpacity="0" />
           </linearGradient>
         </defs>
         <path d="M6 15H394M6 46H394M6 77H394" stroke="#ffffff25" strokeDasharray="3 5" />

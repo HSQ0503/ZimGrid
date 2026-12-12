@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { ChartNoAxesCombined, Clock3, Info } from "lucide-react";
+import { Info } from "lucide-react";
 import { db } from "@/server/store";
 import { optional } from "@/server/grid";
 import { recentForecasts, type Comparison } from "@/server/forecast";
@@ -26,7 +26,10 @@ async function Outlook() {
   return (
     <>
       <p className="dateline">
-        Experimental estimate · Issued {stamp(issuedAt)} · {age(issuedAt)}
+        <span>Experimental estimate</span>
+        <span>
+          Issued {stamp(issuedAt)} · {age(issuedAt)}
+        </span>
       </p>
       {olderThan(issuedAt, 2) && (
         <p className="warning">
@@ -36,11 +39,8 @@ async function Outlook() {
       <div className={styles.split}>
         <section className="panel">
           <div className="between">
-            <h2>
-              <ChartNoAxesCombined className="mint" size={20} />
-              24-hour balance
-            </h2>
-            <span className="unit">MW</span>
+            <h2>24-hour balance</h2>
+            <span className="sub">Before imports</span>
           </div>
           <Curve key={issuedAt} hours={hours} />
         </section>
@@ -71,9 +71,7 @@ async function Outlook() {
         </section>
       </div>
       <section className="panel" id="log">
-        <h2>
-          <Clock3 size={19} className="mint" /> Forecast log
-        </h2>
+        <h2>Forecast log</h2>
         <p>
           {observed.length
             ? "Mean absolute supply error over " +
