@@ -1,0 +1,54 @@
+{
+  "sapp": {
+    "url": "https://sapp.co.zw/sites/default/files/R08-SAPP%20MONTHLY%20REPORT%20AUGUST%202026.pdf#page=5",
+    "collectedAt": "2026-12-12T17:31:39Z",
+    "sha256": "5520d7754c523c0084c7c5362fd1ebbedf7d15226b477e484c0bdec226756c56",
+    "location": "Table 1, Zimbabwe, ZESA, August 2026",
+    "availableMw": 1505,
+    "firmImportsEstimateMw": 150,
+    "potentialPeakWithoutSheddingMw": 1693,
+    "loadShedMw": null
+  },
+  "zetdc": {
+    "url": "https://www.zetdc.co.zw/?ufaq=why-do-we-shed-during-the-times-when-we-need-electricity-most-not-at-other-times-of-the-day",
+    "checkedOn": "2026-12-12",
+    "excerpt": "Our peak demand occurs from 8-11am and between 6-9pm."
+  },
+  "idbz": {
+    "url": "https://www.idbz.co.zw/sites/default/files/IDBZ-ZPC-PROSPECTUS-20112014.pdf#page=40",
+    "collectedAt": "2026-12-12T17:32:43Z",
+    "sha256": "b774848a953bc941ec994c3c37c51e320c19845acb7ffc3420ebc15312855123",
+    "location": "2014 bond prospectus, section 5.2, average daily load profile, chart only",
+    "morningMw": 1650,
+    "eveningMw": 1950
+  },
+  "zraMeeting": {
+    "url": "https://zambezira.org/sites/default/files/COMMUNIQU%C3%89_44TH%20ZRA%20COM%20MEETING_4%20DEC%202026.pdf#page=2",
+    "collectedAt": "2026-12-12T17:31:37Z",
+    "sha256": "2dbef44a3f228d1ba32f2b63acf8b3a4fd20ee7fc43804da78b79dd761558a38",
+    "location": "4 December 2026, section 5, both countries combined",
+    "allocationsBcm": { "2026": 36, "2027": 23 },
+    "indicativeCombinedMw": { "2026": 900, "2027": 600 }
+  },
+  "zra2023": {
+    "url": "https://www.zambezira.org/sites/default/files/ZAMBEZI%20RIVER%20AUTHORITY%202023%20ANNUAL%20REPORT_24%20June%202024.pdf#page=37",
+    "collectedAt": "2026-12-12T17:31:38Z",
+    "sha256": "3fb51d8333df15cd8f5a707d978d55f0bdb89622e09a4b4a4a8883976c07bbdc",
+    "location": "Figure 15, printed page 32",
+    "grossMonthlyInflowsBcm": [6.33, 6.78, 6.95, 5.25, 6.39, 5.44, 2.76, 1.43, 0.96, 0.76, 0.82, 2.30]
+  },
+  "zra2024": {
+    "url": "https://www.zambezira.org/sites/default/files/ZAMBEZI%20RIVER%20AUTHORITY%202024%20ANNUAL%20REPORT_FINAL.pdf#page=41",
+    "collectedAt": "2026-12-12T17:31:39Z",
+    "sha256": "eb7e646eb0347c819b031f282beeab4ff7d102e6f8781fbe1fba3d6b0a441591",
+    "location": "Table 2 and figure 22, printed pages 34–35",
+    "grossMonthlyInflowsBcm": [4.70, 1.95, 2.02, 1.79, 2.19, 2.19, 1.33, 0.96, 0.69, 0.52, 0.74, 1.08],
+    "openingBcm": 7.76,
+    "upperCatchmentBcm": 16.49,
+    "lowerCatchmentBcm": 3.68,
+    "evaporationBcm": 8.95,
+    "turbineBcm": 17.73,
+    "spillBcm": 0,
+    "closingBcm": 1.25
+  }
+}

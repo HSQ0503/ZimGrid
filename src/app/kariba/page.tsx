@@ -3,8 +3,10 @@ import { io } from "next/cache";
 import { ArrowUpRight, CalendarRange, Waves } from "lucide-react";
 import KaribaExplorer from "@/components/kariba/KaribaExplorer";
 import { recentSeries, type Sample } from "@/components/LakePlot";
-import { day, age } from "@/lib/time";
-import { lakeHistory, optional } from "@/server/grid";
+import { day, age, catDate } from "@/lib/time";
+import { lakeHistory, optional, freshness } from "@/server/grid";
+import { latest } from "@/server/store";
+import Scenarios from "@/components/scenario/Scenarios";
 import { allocation } from "@/model/references";
 import styles from "./page.module.css";
 
@@ -53,10 +55,12 @@ function History({series}:{series: Sample[]}) {
 
 async function Lake() {
   await io();
-  const history = await optional(lakeHistory());
+  const [history,rows] = await Promise.all([optional(lakeHistory()),optional(latest())]);
   const point = history?.at(-1);
   if (!point || !history) return <p className="panel" role="status">No lake observations available. <a href={zra}>Check ZRA ↗</a></p>;
   const distance = point.level-475.5;
+  const flow = rows?.find(r=>r.kind==="flow" && r.entity==="Victoria Falls" &&
+    r.observed_at && catDate(r.observed_at)===point.date);
   return <>
     <div className={styles.facts}>
       <div><span>Elevation</span><strong>{point.level.toFixed(2)} m</strong></div>
@@ -74,6 +78,12 @@ async function Lake() {
         <a className={styles.source} href={allocation.url}>ZRA communiqué · {day(allocation.meetingDate)} <ArrowUpRight size={16}/></a>
       </section>
     </div>
+    {point.storage !== null && <>
+      <Scenarios date={point.date} level={point.level} storage={point.storage}
+        inflowM3s={typeof flow?.metrics.flowM3s==="number" ? flow.metrics.flowM3s : null}/>
+      <p className="sub">{flow ? <>Victoria Falls gauge · {flow.metrics.flowM3s} m³/s · <a href={flow.url}>ZRA</a> · {freshness(flow)}</> :
+        "No matching river gauge reading. Scenarios use historical inflows only."}</p>
+    </>}
   </>;
 }
 

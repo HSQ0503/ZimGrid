@@ -27,6 +27,8 @@ function allows3D() {
 function useStage(hasHistory: boolean) {
   const container = useRef<HTMLDivElement>(null)
   const [allowed, setAllowed] = useState(false)
+  const [slow, setSlow] = useState(false)
+  const [optedIn, setOptedIn] = useState(false)
   const [active, setActive] = useState(false)
   const [ready, setReady] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -43,8 +45,8 @@ function useStage(hasHistory: boolean) {
     const check = () => {
       cancelAnimationFrame(frame)
       setActive(visible && !document.hidden)
-      const slow = network?.saveData || /2g|3g/.test(network?.effectiveType ?? "") || (network?.downlink ?? Infinity) < 2
-      if (!media.matches || node.clientWidth < 640 || slow) {
+      setSlow(/2g|3g/.test(network?.effectiveType ?? "") || (network?.downlink ?? Infinity) < 2)
+      if (!media.matches || node.clientWidth < 640 || network?.saveData) {
         mounted = false
         setAllowed(false)
         setReady(false)
@@ -75,7 +77,10 @@ function useStage(hasHistory: boolean) {
     }
   }, [hasHistory])
 
-  return { container, active, enabled: allowed && !failed, ready, setReady, setFailed }
+  const enabled = allowed && !failed && (!slow || optedIn)
+  const offer = allowed && !failed && slow && !optedIn
+  const loading = optedIn && enabled && !ready
+  return { container, active, enabled, offer, loading, setOptedIn, ready, setReady, setFailed }
 }
 
 // Keep the independently rendered section usable if the GPU or dynamic import fails.
@@ -98,7 +103,7 @@ function stepIcon(forward: boolean) {
 export default function KaribaExplorer({ history }: { history: Observation[] }) {
   const [selected, select] = useState<string | null>(null)
   const [section, setSection] = useState(false)
-  const { container, active, enabled, ready, setReady, setFailed } = useStage(history.length > 0)
+  const { container, active, enabled, offer, loading, setOptedIn, ready, setReady, setFailed } = useStage(history.length > 0)
   const last = history.length - 1
   const chosen = selected ? history.findIndex(row => row.date === selected) : -1
   const index = chosen < 0 ? last : chosen
@@ -118,6 +123,13 @@ export default function KaribaExplorer({ history }: { history: Observation[] }) 
           <strong>{level} <small>m</small></strong>
           <span>{unit}</span>
         </div>
+        {(offer || loading) && (
+          <div className={styles.switch}>
+            <button type="button" disabled={loading} onClick={() => setOptedIn(true)}>
+              {loading ? "Loading 3D…" : "Load 3D"}
+            </button>
+          </div>
+        )}
         {enabled && ready && (
           <div className={styles.switch} role="group" aria-label="View">
             <button type="button" aria-pressed={!section} onClick={() => setSection(false)}>3D</button>

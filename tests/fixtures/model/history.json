@@ -1,0 +1,68 @@
+{
+  "ember": {
+    "url": "https://files.ember-energy.org/public-downloads/generation/outputs/release_generation_yearly_global.csv",
+    "landing": "https://ember-energy.org/data/yearly-electricity-data/",
+    "sha256": "130295933e12e7918c64a998b71aef07e7c139d470b1c0f520a937a1767b3f81",
+    "collectedAt": "2026-12-12T17:42:17Z",
+    "extract": "ember-zwe-twh.csv",
+    "selection": "ISO 3 code ZWE, Generation (TWh), one column per named Electricity source, 2000–2024"
+  },
+  "zimstat": {
+    "url": "https://www.zimstat.co.zw/wp-content/uploads/production/Energy/2026/Q1/IEG_Q1_2026.pdf",
+    "collectedAt": "2026-12-12T17:41:26Z",
+    "sha256": "cf1c66cd8f88749412217b07b74968f197841788f086ac837e71bd3589fed05a",
+    "location": "Appendix A, PDF page 9. Imports and exports are on PDF pages 5–6.",
+    "months": ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],
+    "generationGwh": {
+      "2019": [840.6, 814.2, 839.4, 808.8, 762.9, 708.9, 626.3, 469.0, 423.8, 440.2, 373.6, 429.9],
+      "2020": [411.6, 446.4, 478.9, 411.8, 475.2, 516.3, 607.9, 614.7, 628.2, 601.2, 575.7, 548.8],
+      "2021": [593.4, 569.0, 652.6, 697.9, 748.4, 746.0, 770.4, 728.5, 723.1, 755.7, 719.5, 748.0],
+      "2022": [705.5, 733.5, 827.8, 737.0, 836.7, 843.1, 853.7, 783.4, 717.6, 728.3, 617.1, 451.6],
+      "2023": [471.1, 426.2, 554.8, 644.4, 789.4, 858.4, 789.1, 1045.2, 715.2, 814.9, 704.2, 703.4],
+      "2024": [708.6, 791.8, 750.1, 774.7, 895.8, 888.0, 923.1, 881.6, 862.1, 804.7, 727.3, 747.2],
+      "2025": [742.5, 787.5, 888.3, 900.0, 958.4, 999.9, 1029.4, 1021.1, 979.8, 1020.0, 888.2, 1010.9],
+      "2026": [971.5, 916.3, 1036.1]
+    },
+    "q1_2026": {
+      "importsGwh": 371.4,
+      "exportsGwh": 445.6,
+      "hwangeGwh": 1647.4,
+      "karibaGwh": 926.9
+    }
+  },
+  "rbz": {
+    "url": "https://www.rbz.co.zw/documents/quarterly_review/2026/Quarterly_Economic_Review_Q3_2026.docx.pdf#page=16",
+    "collectedAt": "2026-12-12T17:41:26Z",
+    "sha256": "7382f71c4a91d9c1de138e38b34f53269ae3acdb5781c2c21ee0125532ea79ce",
+    "location": "Table 8, supplied by ZPC. HESCO covers Hwange units 7 and 8 separately.",
+    "generationGwh": {
+      "2025-Q3": { "kariba": 831.25, "hwange": 786.01, "hesco": 1324.03, "ipps": 118.07, "total": 3059.36 },
+      "2026-Q2": { "kariba": 943.79, "hwange": 530.43, "hesco": 1283.41, "ipps": 156.85, "total": 2914.47 },
+      "2026-Q3": { "kariba": 806.51, "hwange": 730.67, "hesco": 1313.42, "ipps": 133.72, "total": 2984.33 }
+    }
+  },
+  "glofas": {
+    "url": "https://ewds.climate.copernicus.eu/datasets/cems-glofas-forecast?tab=overview",
+    "collectedAt": "2026-12-12T17:41:24Z",
+    "selection": "GloFAS v5.0, 0.05° grid, daily mean discharge in m³/s, forecast horizon 15 days",
+    "comparisonUrl": "https://flood-api.open-meteo.com/v1/flood?latitude=-17.925&longitude=25.855&daily=river_discharge&start_date=2026-12-01&end_date=2026-12-14&timezone=GMT",
+    "comparisonCollectedAt": "2026-12-12T17:43:02Z",
+    "comparisonFile": "glofas-victoria-falls.json",
+    "comparisonProduct": "Open-Meteo Flood API default GloFAS v4 seamless product, not direct v5 data",
+    "rejected": "7 Dec 2026 model cell 0.08 m³/s compared with ZRA Victoria Falls 346 m³/s"
+  },
+  "chirps": {
+    "url": "https://data.chc.ucsb.edu/products/CHIRPS/v3.0/monthly/africa/bils/v3p0chirps202610.tar.gz",
+    "collectedAt": "2026-12-12T17:43:38Z",
+    "sha256": "9aefe3e8ddda9cdd6aa17dfeaeaf5bbf5763e1a2ca092ef6cc7c72438e590cc7",
+    "period": "2026-10",
+    "selection": "CHIRPS v3 Africa, monthly precipitation, raw signed little-endian 16-bit BIL cells at zero-based indices",
+    "cols": 1500,
+    "rows": 1600,
+    "samples": [
+      { "latitude": -17.925, "longitude": 25.875, "row": 1158, "column": 917, "raw": 15 },
+      { "latitude": -16.525, "longitude": 28.775, "row": 1130, "column": 975, "raw": 6 },
+      { "latitude": -16.875, "longitude": 28.025, "row": 1137, "column": 960, "raw": 14 }
+    ]
+  }
+}
