@@ -1,4 +1,4 @@
-import { age, day, stamp, catDate } from "@/lib/time";
+import { age, day, stamp, catDate, olderThan } from "@/lib/time";
 import { db, type Row } from "./store";
 
 export function generation(rows: Row[], id: "zpc" | "zesa") {
@@ -14,9 +14,11 @@ export function generation(rows: Row[], id: "zpc" | "zesa") {
 }
 
 export function freshness(row: Row) {
-  if (row.observed_at) return day(row.observed_at) + " · " + age(row.observed_at);
-  if (row.published_at) return "Published " + stamp(row.published_at) + " · " + age(row.published_at);
-  return "Undated · fetched " + age(row.collected_at);
+  const delay = olderThan(row.collected_at, row.source_id.startsWith("zra-") ? 26 : 2)
+    ? " · Check overdue" : "";
+  if (row.observed_at) return day(row.observed_at) + " · " + age(row.observed_at) + delay;
+  if (row.published_at) return "Published " + stamp(row.published_at) + " · " + age(row.published_at) + delay;
+  return "Undated · fetched " + age(row.collected_at) + delay;
 }
 
 export async function lakeHistory() {

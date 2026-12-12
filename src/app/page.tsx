@@ -247,7 +247,7 @@ async function Updates({ rows, history }: { rows: Row[]; history: Awaited<Return
         <Link className="panel outlook-link" href="/outlook" prefetch={false}>
           <div className="between">
             <h2>
-              <Activity size={19} className="amber" /> 24-hour outlook
+              <Activity size={19} className="amber" /> {olderThan(forecast.issuedAt,2) ? "Archived outlook" : "24-hour outlook"}
             </h2>
             <ArrowUpRight size={20} />
           </div>
@@ -255,6 +255,7 @@ async function Updates({ rows, history }: { rows: Row[]; history: Awaited<Return
           <strong>{peak.shortfallMw === null ? "No data" : fmt(peak.shortfallMw) + " MW"}</strong>
           <small className="sub">
             For {stamp(peak.targetAt)} · Issued {age(forecast.issuedAt)}
+            {forecast.inputs.generation?.observedAt === null && " · ZPC undated"}
           </small>
         </Link>
       )}

@@ -27,7 +27,8 @@ export default async function Image() {
           style={{
             display: "flex",
             position: "absolute",
-            inset: 0,
+            left: 0,
+            top: 0,
             width: "100%",
             height: "100%",
             backgroundImage: "linear-gradient(90deg, #09141aee 0%, #09141a90 50%, #09141a00 80%)",
