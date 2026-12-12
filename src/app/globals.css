@@ -362,10 +362,12 @@ footer a {
 .prose a,
 .sub a {
   color: var(--accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
 }
 .prose a:hover,
 .sub a:hover {
-  text-decoration: underline;
+  text-decoration-thickness: 2px;
 }
 summary {
   min-height: 44px;
