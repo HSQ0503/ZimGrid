@@ -1,0 +1,26 @@
+{
+  "zra-lake": {
+    "url": "https://zambezira.org/hydrology/lake-levels",
+    "collectedAt": "2026-12-12T17:29:08.402Z"
+  },
+  "zra-river": {
+    "url": "https://zambezira.org/hydrology/river-flows",
+    "collectedAt": "2026-12-12T17:29:59.762Z"
+  },
+  "zpc": {
+    "url": "https://zpc.co.zw/",
+    "collectedAt": "2026-12-12T17:30:08.154Z"
+  },
+  "zesa": {
+    "url": "https://www.zesaholdings.co.zw/",
+    "collectedAt": "2026-12-12T17:30:39.251Z"
+  },
+  "open-meteo": {
+    "url": "https://api.open-meteo.com/v1/forecast?latitude=-17.83&longitude=31.05&current=temperature_2m,rain,cloud_cover,shortwave_radiation,wind_speed_10m&timezone=UTC",
+    "collectedAt": "2026-12-12T17:30:12.594Z"
+  },
+  "zra-reservoir": {
+    "url": "https://zambezira.org/hydrology/kariba-reservoir-data",
+    "collectedAt": "2026-12-12T17:30:13.548Z"
+  }
+}

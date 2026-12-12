@@ -1,0 +1,17 @@
+import { timingSafeEqual } from "node:crypto";
+import { collectGroup } from "@/server/collect";
+
+export const maxDuration = 120;
+
+export async function GET(request: Request, { params }: { params: Promise<{group: string}> }) {
+  const secret = process.env.CRON_SECRET;
+  const header = Buffer.from(request.headers.get("authorization") ?? "");
+  const expected = Buffer.from("Bearer " + secret);
+  if (!secret || expected.length !== header.length || !timingSafeEqual(expected, header)) {
+    return new Response(null, { status: 401 });
+  }
+  const { group } = await params;
+  if (group !== "water" && group !== "power") return new Response(null, { status: 404 });
+  const results = await collectGroup(group);
+  return Response.json(results, { status: results.some(r => "failed" in r) ? 502 : 200 });
+}
