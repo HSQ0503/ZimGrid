@@ -64,7 +64,12 @@ export function ThemeButton() {
   function toggle() {
     const root = document.documentElement;
     const mode = root.dataset.theme === "dark" ? "light" : "dark";
+    // Paint foregrounds and surfaces together before restoring hover transitions.
+    root.dataset.switchingTheme = "";
     root.dataset.theme = mode;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      delete root.dataset.switchingTheme;
+    }));
     try {
       localStorage.setItem("zimgrid-theme", mode);
     } catch {
