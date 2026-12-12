@@ -23,10 +23,10 @@
 }
 .readout i {
   width: 13px;
-  border-top: 2px solid var(--blue);
+  border-top: 2px solid var(--series);
 }
 .readout i.supply {
-  border-top: 2px dashed var(--mint);
+  border-top: 2px dashed var(--muted);
 }
 .readout i.gap {
   width: 11px;
@@ -53,16 +53,17 @@
 }
 .chart {
   height: var(--graph-height);
-  margin: 0 16px 34px var(--axis);
+  margin: 0 var(--axis) 34px 16px;
   position: relative;
 }
 .gridline {
   position: absolute;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  left: calc(-1 * var(--axis));
-  right: 0;
+  right: calc(-1 * var(--axis));
+  left: 0;
+  flex-direction: row-reverse;
+  justify-content: space-between;
   gap: 10px;
   transform: translateY(-50%);
   color: var(--muted);
@@ -71,7 +72,7 @@
 .gridline:after {
   content: "";
   width: calc(100% - var(--axis));
-  border-top: 1px dashed var(--line);
+  border-top: 1px solid var(--line);
 }
 .chart svg {
   width: 100%;
@@ -84,7 +85,7 @@
   top: 0;
   height: 100%;
   width: 1px;
-  border-left: 1px dashed rgb(209 221 232 / 0.38);
+  border-left: 1px dashed var(--border);
 }
 .cursor i {
   position: absolute;
@@ -93,13 +94,13 @@
   width: 10px;
   height: 10px;
   border-radius: 100%;
-  background: var(--blue);
+  background: var(--series);
   border: 2px solid var(--panel);
-  outline: 1px solid var(--blue);
+  outline: 1px solid var(--series);
 }
 .cursor .supplyPoint {
-  background: var(--mint);
-  outline-color: var(--mint);
+  background: var(--muted);
+  outline-color: var(--muted);
 }
 .hour {
   position: absolute;
@@ -117,7 +118,7 @@
   cursor: crosshair;
 }
 .chart:focus-within {
-  outline: 2px solid var(--blue);
+  outline: 2px solid var(--series);
   outline-offset: 8px;
 }
 .when {
@@ -130,9 +131,9 @@
 }
 .when button {
   position: relative;
-  color: var(--mint);
+  color: var(--muted);
   font:
-    560 12px "Manrope Variable",
+    560 12px "Inter Variable",
     sans-serif;
   min-height: 32px;
 }

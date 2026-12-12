@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { Info } from "lucide-react";
+import GridIcon from "@/components/GridIcon";
 import { db } from "@/server/store";
 import { optional } from "@/server/grid";
 import { recentForecasts, type Comparison } from "@/server/forecast";
@@ -65,7 +65,7 @@ async function Outlook() {
             </p>
           )}
           <aside className="warning">
-            <Info size={18} />
+            <GridIcon name="info" size={18} />
             <span>{warnings.join(" ")} This outlook cannot predict a local outage.</span>
           </aside>
         </section>

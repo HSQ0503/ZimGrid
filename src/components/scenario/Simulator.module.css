@@ -5,7 +5,7 @@
 }
 .intro {
   margin: 6px 0 20px;
-  color: var(--muted);
+  color: var(--subtle);
   font-size: 14px;
   line-height: 1.55;
 }
@@ -25,7 +25,7 @@
 }
 .empty,
 .notes p {
-  color: var(--muted);
+  color: var(--subtle);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -61,7 +61,8 @@
 }
 .arc text {
   fill: var(--muted);
-  font: 13px var(--mono);
+  font-size: 13px;
+  font-weight: 510;
 }
 @container (width < 255px) {
   .arc text {
@@ -82,8 +83,8 @@
   font-weight: 600;
 }
 .outcome strong {
-  font-size: 14.5cqw;
-  font-weight: 660;
+  font-size: 14cqw;
+  font-weight: 620;
   line-height: 1.15;
   letter-spacing: -0.045em;
   white-space: nowrap;
@@ -91,10 +92,9 @@
 .outcome small,
 .totals small,
 .reading small {
-  font:
-    520 12px "Manrope Variable",
-    sans-serif;
-  color: var(--subtle);
+  font-size: 12px;
+  font-weight: 510;
+  color: var(--muted);
   letter-spacing: 0;
 }
 .outcome small {
@@ -104,10 +104,10 @@
   color: var(--amber);
 }
 .met {
-  color: var(--mint);
+  color: var(--green);
 }
 .coverage {
-  color: var(--muted);
+  color: var(--subtle);
   font-size: 12px;
   margin-top: 6px;
 }
@@ -150,9 +150,9 @@
   font-size: 13px;
   font-weight: 590;
   color: var(--text);
-  border: 1px solid var(--line);
-  border-radius: 5px;
-  background: rgb(255 255 255 / 0.03);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
 }
 .heading button::after {
   position: absolute;
@@ -161,20 +161,21 @@
 }
 .heading button:disabled {
   color: var(--muted);
-  background: transparent;
+  border-color: var(--line);
   cursor: default;
 }
 .heading button:hover:enabled {
-  background: rgb(255 255 255 / 0.08);
+  background: var(--raised);
 }
 .heading button:active:enabled {
-  background: rgb(255 255 255 / 0.14);
+  color: var(--accent);
+  background: var(--soft);
 }
 .control {
-  --active: var(--blue);
+  --active: var(--series);
 }
 .control:last-child {
-  --active: var(--mint);
+  --active: var(--accent);
   padding-top: 13px;
   border-top: 1px solid var(--line);
 }
@@ -186,7 +187,7 @@
 .reading span {
   white-space: nowrap;
   font-size: 15px;
-  font-weight: 620;
+  font-weight: 600;
   line-height: 1.4;
 }
 .slider {
@@ -199,7 +200,7 @@
   top: 20px;
   inset-inline: 8px;
   height: 4px;
-  background: rgb(255 255 255 / 0.14);
+  background: var(--line);
   border-radius: 2px;
 }
 .fill {
@@ -218,7 +219,7 @@
   position: relative;
   height: 3px;
   width: 1px;
-  background: rgb(255 255 255 / 0.2);
+  background: var(--border);
 }
 .scale span:has(b) {
   height: 5px;
@@ -228,7 +229,9 @@
   top: 7px;
   left: 50%;
   transform: translateX(-50%);
-  font: 400 12px/1.3 var(--mono);
+  font-size: 12px;
+  font-weight: 470;
+  line-height: 1.3;
 }
 .scale span:first-child b {
   left: 0;
@@ -272,15 +275,15 @@
 }
 .slider input:is(:hover, :active)::-webkit-slider-thumb {
   background: var(--active);
-  outline: 4px solid rgb(255 255 255 / 0.1);
+  outline: 4px solid var(--soft);
 }
 .slider input:is(:hover, :active)::-moz-range-thumb {
   background: var(--active);
-  outline: 4px solid rgb(255 255 255 / 0.1);
+  outline: 4px solid var(--soft);
 }
 .page :is(a, button):focus-visible,
 .control:has(input:focus-visible) {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 4px;
   border-radius: 3px;
 }
@@ -301,12 +304,14 @@
   max-width: 65ch;
 }
 .notes a {
+  color: var(--accent);
+  font-weight: 580;
   text-decoration: underline;
+  text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
   text-underline-offset: 0.19em;
-  color: var(--text);
 }
 .notes a:hover {
-  color: var(--mint);
+  text-decoration-color: currentColor;
 }
 @container (width < 306px) {
   .balance {

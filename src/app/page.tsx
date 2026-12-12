@@ -1,12 +1,11 @@
-import Link from "next/link";
 import { io } from "next/cache";
 import { Suspense } from "react";
-import { ArrowUpRight, ArrowDownRight, SunMedium, CloudSun, Moon, TriangleAlert } from "lucide-react";
 import News from "@/components/News";
-import { Metric, Reload } from "@/components/Readings";
-import GenerationMix from "@/components/GenerationMix";
-import LakePlot, { recentSeries } from "@/components/LakePlot";
-import Curve from "./outlook/Curve";
+import { Reload } from "@/components/Readings";
+import GridIcon from "@/components/GridIcon";
+import GridSections from "@/components/GridSections";
+import OverviewCharts from "@/components/OverviewCharts";
+import { recentSeries } from "@/lib/lake";
 import { articles, briefingContext, storedBriefing } from "@/server/news";
 import { recentForecasts } from "@/server/forecast";
 import { latest, type Row } from "@/server/store";
@@ -18,135 +17,96 @@ import styles from "./dashboard.module.css";
 type Generation = ReturnType<typeof generation>;
 type History = Awaited<ReturnType<typeof lakeHistory>>;
 
-function Header({ weather }: { weather?: Row }) {
-  const WeatherIcon =
+function exportForecast(forecast: Forecast) {
+  const fields = [
+    "issued_utc",
+    "target_utc",
+    "estimated_demand_mw",
+    "estimated_domestic_supply_mw",
+    "estimated_shortfall_before_imports_mw",
+    "supply_source",
+    "supply_observed_utc",
+    "supply_collected_utc",
+  ];
+  const source = forecast.inputs.generation;
+  const lines = forecast.hours.map((h) => [
+    forecast.issuedAt,
+    h.targetAt,
+    h.demandMw,
+    h.supplyMw,
+    h.shortfallMw,
+    source?.source,
+    source?.observedAt,
+    source?.collectedAt,
+  ]);
+  const csv = [fields, ...lines].map((row) => row.join(",")).join("\r\n");
+  return "data:text/csv;charset=utf-8," + encodeURIComponent(csv);
+}
+
+function Header({ weather, forecast }: { weather?: Row; forecast?: Forecast }) {
+  const icon =
     weather?.metrics.radiationWm2 === 0
-      ? Moon
+      ? "moon"
       : Number(weather?.metrics.cloudPct) > 30
-        ? CloudSun
-        : SunMedium;
+        ? "cloudSun"
+        : "sun";
   return (
-    <div className={styles.heading}>
-      <div className={styles.title}>
-        <h1>National grid</h1>
-        <span>{day(new Date().toISOString())}</span>
-      </div>
-      {weather?.observed_at ? (
-        <a
-          href="https://open-meteo.com/"
-          className={styles.weather}
-          title={"Open-Meteo · " + stamp(weather.observed_at)}
-        >
-          <WeatherIcon size={17} strokeWidth={1.65} aria-hidden />
-          <span>Harare · est. {weather.metrics.temperatureC}°C</span>
-          <small>Open-Meteo · {age(weather.observed_at)}</small>
-        </a>
-      ) : (
-        <span className="sub">Harare weather unavailable</span>
-      )}
-      <Reload />
-    </div>
-  );
-}
-
-function Balance({ forecast }: { forecast?: Forecast }) {
-  return (
-    <section className={"panel " + styles.balance}>
-      <div className="between">
-        <h2>Supply and demand</h2>
-        <Link href="/outlook" className={styles.link} prefetch={false}>
-          24-hour outlook <ArrowUpRight size={15} />
-        </Link>
-      </div>
-      {forecast ? (
-        <>
-          <Curve key={forecast.issuedAt} hours={forecast.hours} summary />
-          <div className={styles.source}>
-            <span>Estimates before imports</span>
-            <span
-              className={olderThan(forecast.issuedAt, 2) ? "amber" : undefined}
-              title={stamp(forecast.issuedAt)}
+    <>
+      <div className={styles.heading} id="overview">
+        <h1>Grid overview</h1>
+        <div className={styles.meta}>
+          <span>{day(new Date().toISOString())} · CAT</span>
+          {weather?.observed_at ? (
+            <a
+              href="https://open-meteo.com/"
+              aria-label={
+                "Harare weather estimate from Open-Meteo · " +
+                weather.metrics.temperatureC +
+                "°C · " +
+                age(weather.observed_at)
+              }
+              title={"Open-Meteo · " + stamp(weather.observed_at)}
             >
-              {olderThan(forecast.issuedAt, 2) ? "Archived" : "Issued"} {age(forecast.issuedAt)}
-            </span>
-          </div>
-        </>
-      ) : (
-        <p className="empty">No hourly estimates available.</p>
-      )}
-    </section>
-  );
-}
-
-function Output({ grid }: { grid: Generation }) {
-  return (
-    <section className={"panel " + styles.output}>
-      <div className="between">
-        <h2>Domestic generation</h2>
-        {grid && (
-          <a className={styles.link} href={grid.row.url}>
-            ZPC <ArrowUpRight size={15} />
-          </a>
-        )}
-      </div>
-      {grid ? (
-        <>
-          <GenerationMix outputs={grid.output} total={grid.mw} />
-          <div className={styles.source}>
-            <span className="amber">ZPC reading undated</span>
-            <span title={stamp(grid.row.collected_at)}>
-              {olderThan(grid.row.collected_at, 2) ? "Overdue · " : ""}Fetched {age(grid.row.collected_at)}
-            </span>
-          </div>
-        </>
-      ) : (
-        <p className="empty">No ZPC data available.</p>
-      )}
-    </section>
-  );
-}
-
-function Reservoir({ history, lake }: { history: History; lake?: Row }) {
-  const series = recentSeries(history);
-  const change = series.length > 1 ? series.at(-1)!.level - series[0].level : null;
-  return (
-    <section className={"panel " + styles.lake}>
-      <div className="between">
-        <h2>Lake Kariba</h2>
-        <Link href="/kariba" prefetch={false} className={styles.link}>
-          Explore dam <ArrowUpRight size={15} />
-        </Link>
-      </div>
-      {lake ? (
-        <>
-          <div className={styles.level}>
-            <p>
-              <Metric value={Number(lake.metrics.elevationM).toFixed(2)} /> <small>m</small>
-            </p>
-            {change !== null && (
-              <span>
-                {change < 0 ? <ArrowDownRight size={16} /> : change > 0 ? <ArrowUpRight size={16} /> : null}
-                {Math.abs(change).toFixed(2)} m
-              </span>
-            )}
-          </div>
-          <LakePlot series={series} />
-          <div className={styles.storage}>
-            <span>Usable storage</span>
-            <b>{lake.metrics.storagePct}%</b>
-          </div>
-          <div className={styles.source}>
-            <a href={lake.url}>
-              ZRA <ArrowUpRight size={14} />
+              <GridIcon name={icon} size={16} /> Harare · est. {weather.metrics.temperatureC}°C ·{" "}
+              {age(weather.observed_at)}
             </a>
-            <span>{freshness(lake)}</span>
-          </div>
-        </>
-      ) : (
-        <p className="empty">No lake reading available.</p>
-      )}
-    </section>
+          ) : (
+            <span>Harare weather unavailable</span>
+          )}
+        </div>
+        <div className={styles.actions}>
+          <Reload />
+          {forecast && (
+            <a
+              className="action"
+              href={exportForecast(forecast)}
+              download={"zimgrid-outlook-" + forecast.issuedAt.slice(0, 13) + ".csv"}
+              aria-label="Export 24-hour outlook as CSV"
+              title="Export 24-hour outlook as CSV"
+            >
+              <GridIcon name="download" size={16} />
+              <span>Export outlook</span>
+            </a>
+          )}
+        </div>
+      </div>
+      <GridSections />
+    </>
   );
+}
+
+function sourceData(g: Generation) {
+  if (!g) return null;
+  const row = g.row;
+  return {
+    mw: g.mw,
+    output: g.output,
+    url: row.url,
+    label: row.source_id.toUpperCase() + " · " + (row.published_at ? day(row.published_at) : "Undated"),
+    age: row.published_at
+      ? "Published " + age(row.published_at)
+      : (olderThan(row.collected_at, 2) ? "Overdue · " : "") + "Fetched " + age(row.collected_at),
+  };
 }
 
 const stations = [
@@ -164,7 +124,7 @@ function Stations({ grid, other }: { grid: Generation; other: Generation }) {
   });
   const largest = differences.reduce((a, b) => (Math.abs(a.diff ?? 0) > Math.abs(b.diff ?? 0) ? a : b));
   return (
-    <section className={"panel " + styles.stations}>
+    <section id="generation" className={"panel " + styles.stations}>
       <div className="between">
         <h2>Generation by station</h2>
         <span className="unit">MW</span>
@@ -188,7 +148,7 @@ function Stations({ grid, other }: { grid: Generation; other: Generation }) {
                 <th key={name} scope="col">
                   <a href={g.row.url} title={freshness(g.row)} aria-label={name + " · " + freshness(g.row)}>
                     <span>
-                      {name} <ArrowUpRight size={13} />
+                      {name} <GridIcon name="external" size={13} />
                     </span>
                     <small>{publication ? day(publication) : "Undated"}</small>
                   </a>
@@ -228,7 +188,7 @@ function Stations({ grid, other }: { grid: Generation; other: Generation }) {
       </div>
       {!!largest.diff && (
         <aside className={styles.disagreement}>
-          <TriangleAlert size={16} strokeWidth={1.8} />
+          <GridIcon name="warning" size={16} />
           <p>
             <strong>
               {largest.name} differs by {fmt(Math.abs(largest.diff))} MW.
@@ -251,7 +211,7 @@ function Conditions({ rows }: { rows: Row[] }) {
     [discharge, "Spillage", "spillageM3s"],
   ] as const;
   return (
-    <section className={"panel " + styles.flows}>
+    <section id="flows" className={"panel " + styles.flows}>
       <h2>Water flows</h2>
       {readings.map(([row, label, key]) => (
         <div key={label}>
@@ -263,7 +223,10 @@ function Conditions({ rows }: { rows: Row[] }) {
           </div>
           {row && (
             <p className="sub">
-              <a href={row.url}>ZRA ↗</a> · {freshness(row)}
+              <a href={row.url}>
+                ZRA <GridIcon name="external" size={12} />
+              </a>{" "}
+              · {freshness(row)}
             </p>
           )}
         </div>
@@ -290,32 +253,41 @@ async function Dashboard() {
   const rows = data ?? [],
     grid = generation(rows, "zpc"),
     other = generation(rows, "zesa");
+  const forecast = forecasts?.[0],
+    point = history?.at(-1);
   return (
     <>
-      <Header weather={rows.find((r) => r.kind === "weather")} />
+      <Header weather={rows.find((r) => r.kind === "weather")} forecast={forecast} />
       {!data && (
         <p role="alert" className="warning">
           The data service is unavailable. Please try again shortly.
         </p>
       )}
+      <OverviewCharts
+        key={forecast?.issuedAt}
+        current={sourceData(grid)}
+        alternative={sourceData(other)}
+        history={recentSeries(history ?? [])}
+        lake={
+          point
+            ? { level: point.level, storage: point.storage, age: day(point.date) + " · " + age(point.date) }
+            : null
+        }
+        hours={forecast?.hours ?? []}
+        forecastAge={
+          forecast ? (olderThan(forecast.issuedAt, 2) ? "Archived " : "Issued ") + age(forecast.issuedAt) : ""
+        }
+      />
       <div className={styles.dashboard}>
-        <Balance forecast={forecasts?.[0]} />
-        <Output grid={grid} />
-        <div className={styles.left}>
-          <Stations grid={grid} other={other} />
-          <Suspense fallback={<p className="panel sub">Checking notices…</p>}>
-            <Updates rows={rows} history={history ?? []} forecast={forecasts?.[0]} />
-          </Suspense>
-        </div>
-        <div className={styles.right}>
-          <Reservoir lake={rows.find((r) => r.kind === "lake")} history={history ?? []} />
-          <Conditions rows={rows} />
-        </div>
+        <Stations grid={grid} other={other} />
+        <Conditions rows={rows} />
+        <Suspense fallback={<p className="panel sub">Checking notices…</p>}>
+          <Updates rows={rows} history={history ?? []} forecast={forecast} />
+        </Suspense>
       </div>
     </>
   );
 }
-
 export default function Home() {
   return (
     <Suspense fallback={<p className="empty">Checking the latest readings…</p>}>

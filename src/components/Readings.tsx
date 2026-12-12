@@ -1,6 +1,6 @@
 "use client";
 
-import { RefreshCw } from "lucide-react";
+import GridIcon from "./GridIcon";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useTransition } from "react";
 
@@ -20,7 +20,7 @@ export function Reload() {
       disabled={pending}
       onClick={() => start(() => router.refresh())}
     >
-      <RefreshCw size={15} strokeWidth={1.7} aria-hidden />
+      <GridIcon name="refresh" size={15} />
       <span>{pending ? "Updating" : "Refresh"}</span>
     </button>
   );
@@ -58,7 +58,7 @@ export function WaterLine({ points }: { points: string }) {
     } catch {
       return;
     }
-    line.current?.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], {
+    line.current?.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], {
       duration: 280,
       easing: "ease-out",
     });
@@ -67,12 +67,11 @@ export function WaterLine({ points }: { points: string }) {
     <polyline
       ref={line}
       points={points}
-      pathLength="1"
-      strokeDasharray="1"
       fill="none"
-      stroke="var(--blue)"
+      stroke="var(--series)"
       strokeLinejoin="round"
-      strokeWidth="3"
+      strokeWidth="2"
+      vectorEffect="non-scaling-stroke"
     />
   );
 }

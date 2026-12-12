@@ -1,156 +1,113 @@
 .heading,
-.title,
-.weather,
-.link,
-.source,
-.source a,
-.level,
-.level span,
-.storage,
-.disagreement {
+.meta,
+.meta a,
+.actions,
+.tabs,
+.tabs a,
+.info,
+.info button {
   display: flex;
   align-items: center;
 }
 .heading {
   gap: 20px;
-  min-height: 44px;
-  margin: 0 0 20px;
+  flex-wrap: wrap;
+  scroll-margin-top: 90px;
 }
-.title {
-  gap: 18px;
-  margin-right: auto;
+.actions {
+  margin-left: auto;
+  gap: 10px;
 }
-.title > span {
-  color: var(--muted);
-  font-size: 13px;
-  border-left: 1px solid var(--line);
-  padding-left: 18px;
-}
-.weather {
-  gap: 8px;
-  color: var(--subtle);
-  font-size: 13px;
-  min-height: 44px;
-  justify-items: end;
-}
-.weather small {
+.meta {
+  gap: 12px;
   color: var(--muted);
   font-size: 12px;
+}
+.meta a {
+  gap: 5px;
+  min-height: 44px;
+}
+.tabs {
+  gap: 26px;
+  border-bottom: 1px solid var(--line);
+  margin-top: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: var(--bg);
+}
+.tabs a {
+  font-weight: 510;
+  font-size: 14px;
+  min-height: 46px;
+  white-space: nowrap;
+  border-bottom: 2px solid transparent;
+  color: var(--subtle);
+  padding: 4px 0;
+}
+.tabs a[aria-current],
+.tabs a:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+.tabs a:focus-visible {
+  outline-offset: -2px;
+}
+.info {
+  gap: 10px;
+  background: var(--raised);
+  padding: 7px 8px 7px 16px;
+  border-radius: 7px;
+  color: var(--subtle);
+  margin-top: 16px;
+  font-size: 13px;
+}
+.info a {
+  color: var(--accent);
+  font-weight: 540;
+  margin-left: auto;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.info button {
+  justify-content: center;
+  height: 44px;
+  width: 44px;
+  flex-shrink: 0;
+}
+.info button:hover {
+  color: var(--accent);
 }
 .dashboard {
   display: grid;
-  grid-template-columns: minmax(0, 1.95fr) minmax(308px, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--gap);
+  margin-top: var(--gap);
+  align-items: stretch;
 }
-.dashboard h2 {
-  line-height: 1.5;
+.dashboard > section {
+  scroll-margin-top: 46px;
 }
-.left,
-.right {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gap);
-  min-width: 0;
-}
-.dashboard > section,
-.lake {
-  display: flex;
-  flex-direction: column;
-  padding-block: calc(var(--pad) - 3px) 0;
-}
-.link {
-  font-size: 13px;
-  color: var(--muted);
-  gap: 4px;
-  position: relative;
-}
-.link:before,
-.source a:before {
-  content: "";
-  position: absolute;
-  inset: -12px -6px;
-}
-.link:hover,
-.source a:hover {
-  color: var(--mint);
-}
-.source {
-  border-top: 1px solid var(--rule);
-  justify-content: space-between;
-  min-height: 46px;
-  font-size: 12px;
-  color: var(--muted);
-  gap: 6px;
-  margin-top: auto;
-}
-.balance .source {
-  margin-top: 4px;
-}
-.source a {
-  color: var(--subtle);
-  gap: 3px;
-  position: relative;
-}
-.level {
-  gap: 14px;
-  margin: 14px 0 8px;
-}
-.level p {
-  font-size: 32px;
-  letter-spacing: -0.045em;
-  line-height: 1.25;
-}
-.level strong {
-  font-weight: 600;
-}
-.level p small {
-  font-size: 16px;
-  color: var(--muted);
-  letter-spacing: 0;
-}
-.level span {
-  font-size: 13px;
-  gap: 2px;
-  color: var(--blue);
-}
-.storage {
-  justify-content: space-between;
-  font-size: 13px;
-  color: var(--subtle);
-  margin-block: 16px 12px;
-}
-.storage b {
-  color: var(--text);
-  font-size: 15px;
-  font-weight: 620;
-}
-.lake :global(.spark svg) {
-  display: block;
-  width: 100%;
-  overflow: visible;
-}
-.lake :global(.spark .sub) {
-  font-size: 12px;
+.dashboard > section:target {
+  border-color: var(--tint);
 }
 .stations {
   padding-bottom: 0;
 }
 .stations table {
-  margin-top: 6px;
   table-layout: fixed;
+  margin-top: 4px;
 }
 .stations th:first-child {
-  width: 48%;
-  color: var(--subtle);
+  width: 42%;
 }
 .stations th,
 .stations td {
-  padding: 10px 0;
-}
-.stations thead th,
-.stations thead th:first-child {
-  color: var(--muted);
-  font-size: 12px;
+  padding: 11px 0;
 }
 .stations thead th {
   padding: 6px 0;
@@ -175,7 +132,7 @@
   color: var(--text);
 }
 .stations thead a:hover span {
-  color: var(--mint);
+  color: var(--accent);
 }
 .stations thead small {
   font-size: 11px;
@@ -185,7 +142,7 @@
   display: block;
   color: var(--muted);
   font:
-    11px "Manrope Variable",
+    11px "Inter Variable",
     sans-serif;
 }
 .stations tfoot th:first-child {
@@ -225,7 +182,7 @@
   font-size: 13px;
 }
 .flows b {
-  font: 14px var(--mono);
+  font-weight: 580;
   color: var(--text);
 }
 .flows p {
@@ -235,125 +192,73 @@
 .flows > p {
   margin-top: 14px;
 }
-@media (max-width: 1150px) {
-  .title {
-    gap: 12px;
-  }
-  .title > span {
-    padding-left: 12px;
-  }
-  .weather {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: 6px;
-    row-gap: 0;
-  }
-  .weather small {
-    grid-column: 1/3;
-  }
-  .heading {
-    gap: 14px;
-  }
+
+.flows p a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 44px;
+  margin-block: -11px;
 }
-@media (max-width: 870px) {
-  .dashboard {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .left,
-  .right {
-    display: contents;
-  }
-  .balance {
-    order: 1;
-  }
-  .output {
-    order: 2;
-  }
-  .stations {
-    order: 3;
-  }
-  .lake {
-    order: 4;
-  }
-  .left > section:not(.stations) {
-    order: 5;
-  }
-  .flows {
-    order: 6;
-  }
-  .lake :global(.spark svg) {
-    max-height: 128px;
-  }
-}
-@media (max-width: 660px) {
-  .heading {
-    gap: 12px;
-    margin-bottom: 14px;
-  }
-  .title {
-    display: grid;
-    gap: 3px;
-  }
-  .title > span {
-    border-left: none;
-    padding: 0;
-    font-size: 12px;
-  }
-  .weather {
-    font-size: 12px;
-    justify-items: end;
-    column-gap: 5px;
-  }
-  .weather svg {
-    grid-row: 1;
-    grid-column: 1;
-  }
-  .weather small {
-    grid-column: 1/3;
-    font-size: 10px;
-  }
-  .dashboard h2 {
-    font-size: 15px;
-  }
-  .link {
-    font-size: 12px;
-  }
-  .stations th,
-  .stations td {
-    font-size: 13px;
-  }
-  .stations th:first-child {
-    width: 50%;
-  }
-  .dates {
-    gap: 4px 12px;
-    margin-top: 6px;
-  }
-  .source {
-    font-size: 11px;
-  }
-  .level {
-    margin: 12px 0;
-  }
-}
-@media (max-width: 360px) {
-  .heading {
-    gap: 8px;
-  }
-  .heading h1 {
-    font-size: 19px;
-  }
-  .weather small {
-    font-size: 10px;
-  }
-  .weather svg {
+@media (max-width: 1160px) {
+  .meta > span {
     display: none;
   }
-  .weather span {
-    grid-column: 1/3;
+  .heading {
+    gap: 12px;
   }
-  .link {
-    font-size: 11px;
+}
+@media (max-width: 799px) {
+  .dashboard {
+    grid-template-columns: 1fr;
+  }
+  .tabs {
+    gap: 18px;
+  }
+  .tabs a {
+    font-size: 13px;
+  }
+  .info {
+    padding: 10px 12px;
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 6px;
+    align-items: start;
+  }
+  .info > svg {
+    margin-top: 2px;
+  }
+  .info button {
+    grid-column: 3;
+    grid-row: 1;
+    margin: -10px -10px;
+  }
+  .info a {
+    grid-column: 2;
+    min-height: 36px;
+    margin: -3px 0 -6px;
+  }
+  .meta {
+    order: 3;
+    width: 100%;
+    justify-content: space-between;
+  }
+  .meta a {
+    min-height: 32px;
+  }
+  .meta > span {
+    display: inline;
+  }
+  .heading {
+    row-gap: 2px;
+  }
+}
+@media (max-width: 560px) {
+  .tabs {
+    gap: 17px;
+  }
+  .tabs a {
+    font-size: 12px;
   }
   .stations th,
   .stations td {
@@ -362,10 +267,26 @@
   .stations th:first-child {
     width: 42%;
   }
-  .dashboard h2 {
-    font-size: 14px;
+  .dates {
+    gap: 4px 10px;
   }
-  .source {
+  .meta {
+    font-size: 11px;
+    gap: 6px;
+  }
+  .info {
+    font-size: 12px;
+  }
+}
+@media (max-width: 379px) {
+  .meta > span {
+    display: none;
+  }
+  .tabs {
+    gap: 0;
+    justify-content: space-between;
+  }
+  .tabs a {
     font-size: 11px;
   }
 }

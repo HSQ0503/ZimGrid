@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { RotateCcw } from "lucide-react";
+import GridIcon from "@/components/GridIcon";
 import { fmt } from "@/lib/time";
 import { simulate, type Simulation } from "@/model/power";
 import styles from "./Simulator.module.css";
@@ -16,27 +16,36 @@ const inputs = [
 
 function Coverage({ fraction }: { fraction: number | null }) {
   const degrees = (fraction ?? 0) * 208 - 104;
+  const arc = "M49.7 190 A124 124 0 1 1 290.3 190";
   return (
     <svg className={styles.arc} viewBox="0 0 340 220" aria-hidden>
-      <path d="M49.7 190 A124 124 0 1 1 290.3 190" fill="none" stroke="var(--line)" />
-      {Array.from({ length: 101 }, (_, percent) => {
-        const major = percent % 5 === 0;
-        const filled = fraction && percent <= fraction * 100;
-        return (
-          <line
-            key={percent}
-            x1="170"
-            x2="170"
-            y1="43"
-            y2={major ? 26 : 33}
-            stroke={fraction === null ? "var(--line)" : filled ? "var(--mint)" : "var(--amber)"}
-            strokeWidth={major ? 2.4 : 1.6}
-            transform={`rotate(${percent * 2.08 - 104} 170 160)`}
-          />
-        );
-      })}
+      <g fill="none" strokeWidth="10" strokeLinecap="round">
+        <path d={arc} stroke="var(--line)" />
+        {fraction !== null && fraction > 0 && (
+          <path d={arc} stroke="var(--series)" pathLength="1" strokeDasharray={`${fraction} 1`} />
+        )}
+      </g>
+      {Array.from({ length: 21 }, (_, index) => (
+        <line
+          key={index}
+          x1="170"
+          x2="170"
+          y1="46"
+          y2={index % 5 === 0 ? 55 : 51}
+          stroke={index % 5 === 0 ? "var(--muted)" : "var(--border)"}
+          transform={`rotate(${index * 10.4 - 104} 170 160)`}
+        />
+      ))}
       {fraction !== null && (
-        <path d="M166 50 H174 L170 39 Z" fill="var(--text)" transform={`rotate(${degrees} 170 160)`} />
+        <circle
+          cx="170"
+          cy="36"
+          r="6.5"
+          fill="var(--panel)"
+          stroke="var(--series)"
+          strokeWidth="3"
+          transform={`rotate(${degrees} 170 160)`}
+        />
       )}
       <g textAnchor="middle">
         <text x="30" y="214">
@@ -149,7 +158,7 @@ export default function Simulator({ initial }: { initial: Simulation }) {
         <div className={styles.heading}>
           <h2 id="inputs">Scenario inputs</h2>
           <button type="button" disabled={!changed} onClick={() => setMix(initial)}>
-            <RotateCcw aria-hidden size={14} />
+            <GridIcon name="refresh" size={16} />
             Reset
           </button>
         </div>

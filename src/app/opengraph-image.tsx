@@ -16,7 +16,7 @@ export default async function Image() {
           width: "100%",
           height: "100%",
           flexDirection: "column",
-          backgroundColor: "#101c24",
+          backgroundColor: "#15182c",
           backgroundImage: "url(data:image/svg+xml;base64," + art + ")",
           backgroundSize: "cover",
           padding: 70,
@@ -31,10 +31,10 @@ export default async function Image() {
             top: 0,
             width: "100%",
             height: "100%",
-            backgroundImage: "linear-gradient(90deg, #09141aee 0%, #09141a90 50%, #09141a00 80%)",
+            backgroundImage: "linear-gradient(90deg, #10142aee 0%, #10142a90 50%, #10142a00 80%)",
           }}
         />
-        <span style={{ color: "#65f0bc", fontSize: 54, fontWeight: 700 }}>ZimGrid</span>
+        <span style={{ color: "#c6bcff", fontSize: 54, fontWeight: 700 }}>ZimGrid</span>
         <span style={{ fontSize: 84, width: 640, marginTop: 66, lineHeight: 1.12, letterSpacing: -4 }}>
           Zimbabwe’s electricity outlook
         </span>

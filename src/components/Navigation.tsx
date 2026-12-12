@@ -2,16 +2,22 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState } from "react";
-import { ChartNoAxesCombined, Database, Globe2, PanelsTopLeft, SlidersHorizontal, Waves } from "lucide-react";
+import { useEffect, useState, useSyncExternalStore } from "react";
+import GridIcon, { type IconName } from "./GridIcon";
 
 const items = [
-  { href: "/", label: "Overview", Icon: PanelsTopLeft },
-  { href: "/outlook", label: "Outlook", Icon: ChartNoAxesCombined },
-  { href: "/kariba", label: "Lake Kariba", short: "Kariba", Icon: Waves },
-  { href: "/simulator", label: "Simulator", Icon: SlidersHorizontal },
-  { href: "/about", label: "Data sources", short: "Data", Icon: Database },
-];
+  { href: "/", label: "Overview", icon: "overview" },
+  { href: "/outlook", label: "Outlook", icon: "outlook" },
+  { href: "/kariba", label: "Lake Kariba", icon: "kariba", short: "Kariba" },
+  { href: "/simulator", label: "Simulator", icon: "simulator" },
+  { href: "/about", label: "Data sources", icon: "data", short: "Data" },
+] as const;
+
+const reports = [
+  { href: "/#brief", label: "Daily briefing", icon: "list" },
+  { href: "/#notices", label: "Public notices", icon: "bell" },
+  { href: "/outlook#log", label: "Forecast log", icon: "calendar" },
+] as const;
 
 const time = new Intl.DateTimeFormat("en-GB", {
   timeZone: "Africa/Harare",
@@ -30,38 +36,94 @@ function LocalTime() {
   }, []);
   return (
     <div className="country">
-      <Globe2 size={17} strokeWidth={1.6} aria-hidden />
-      <span>
-        Zimbabwe <span className="zone">{clock} CAT</span>
-      </span>
+      <GridIcon name="globe" size={17} />
+      <span>Zimbabwe</span>
+      <time>{clock} CAT</time>
     </div>
+  );
+}
+
+function subscribe(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  window.addEventListener("popstate", callback);
+  return () => {
+    window.removeEventListener("hashchange", callback);
+    window.removeEventListener("popstate", callback);
+  };
+}
+
+export function usePageHash() {
+  return useSyncExternalStore(
+    subscribe,
+    () => window.location.hash,
+    () => "",
+  );
+}
+
+export function ThemeButton() {
+  function toggle() {
+    const root = document.documentElement;
+    const mode = root.dataset.theme === "dark" ? "light" : "dark";
+    root.dataset.theme = mode;
+    try {
+      localStorage.setItem("zimgrid-theme", mode);
+    } catch {
+      /* The tab still retains the selection. */
+    }
+  }
+  return (
+    <button className="tool" type="button" onClick={toggle}>
+      <span className="light-only" title="Switch to dark theme">
+        <GridIcon name="moon" size={18} />
+        <span className="sr-only">Switch to dark theme</span>
+      </span>
+      <span className="dark-only" title="Switch to light theme">
+        <GridIcon name="sun" size={18} />
+        <span className="sr-only">Switch to light theme</span>
+      </span>
+    </button>
+  );
+}
+
+type Destination = { href: string; label: string; short?: string; icon: IconName };
+
+function DestinationLink({ item, active }: { item: Destination; active: boolean }) {
+  return (
+    <Link
+      href={item.href}
+      aria-label={item.label}
+      prefetch={false}
+      aria-current={active ? "page" : undefined}
+    >
+      <GridIcon name={item.icon} size={18} />
+      <span className={item.short ? "wide-label" : undefined}>{item.label}</span>
+      {item.short && <span className="short-label">{item.short}</span>}
+    </Link>
   );
 }
 
 export default function Navigation() {
   const current = usePathname();
+  const hash = usePageHash();
   return (
     <header className="rail">
       <Link href="/" className="brand" aria-label="ZimGrid home">
-        <svg width="28" height="28" viewBox="0 0 32 32" fill="currentColor" aria-hidden>
-          <path d="M5 3.5h25L14.5 18H5l10-9H2z" />
-          <path d="M27 28.5H2L17.5 14H27l-10 9h13z" />
+        <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden>
+          <rect width="36" height="36" rx="9" fill="#5532db" />
+          <path d="M7 7h23L19 17H8l6-5H6z" fill="#fff" />
+          <path d="M29 29H6l11-10h11l-6 5h8z" fill="#c6bcff" />
         </svg>
         ZimGrid
       </Link>
       <nav aria-label="Main">
-        {items.map(({ href, label, short, Icon }) => (
-          <Link
-            prefetch={false}
-            key={href}
-            href={href}
-            aria-label={label}
-            aria-current={current === href ? "page" : undefined}
-          >
-            <Icon size={17} strokeWidth={1.7} aria-hidden />
-            <span className={short ? "wide-label" : undefined}>{label}</span>
-            {short && <span className="short-label">{short}</span>}
-          </Link>
+        {items.map((item) => (
+          <DestinationLink key={item.href} item={item} active={item.href === current} />
+        ))}
+      </nav>
+      <nav aria-label="Reports" className="reports">
+        <span>Reports</span>
+        {reports.map((item) => (
+          <DestinationLink key={item.href} item={item} active={item.href === current + hash} />
         ))}
       </nav>
       <LocalTime />

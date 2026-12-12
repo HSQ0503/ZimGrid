@@ -8,7 +8,7 @@
   container-type: inline-size;
 }
 .panel p {
-  color: var(--muted);
+  color: var(--subtle);
   line-height: 1.55;
   font-size: 13px;
 }
@@ -24,7 +24,8 @@
   position: relative;
   margin: 10px 20px 26px 56px;
   height: 136px;
-  font: 11px/1.5 var(--mono);
+  font-size: 12px;
+  line-height: 1.5;
   color: var(--muted);
 }
 .chart svg {
@@ -37,8 +38,10 @@
 .point {
   display: block;
   position: absolute;
-  width: 7px;
-  height: 7px;
+  width: 8px;
+  height: 8px;
+  border: 2px solid;
+  background: var(--panel);
   border-radius: 50%;
   transform: translate(-50%, -50%);
 }
@@ -79,6 +82,7 @@
 .panel .table td {
   font-size: inherit;
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 .panel .table thead th {
   color: var(--muted);
@@ -89,7 +93,11 @@
   padding-left: 0;
 }
 .table tbody th {
-  font-weight: 600;
+  font-weight: 560;
+  color: var(--text);
+}
+.table tbody tr:hover {
+  background: var(--raised);
 }
 .table svg {
   display: inline;
@@ -108,7 +116,7 @@
   display: flex;
   gap: 5px;
   align-items: center;
-  color: var(--blue);
+  color: var(--accent);
   cursor: pointer;
   font-size: 13px;
   font-weight: 600;
@@ -129,18 +137,21 @@
   margin: 18px 0 8px;
 }
 .panel details a {
+  color: var(--accent);
+  font-weight: 580;
   text-decoration: underline;
-  color: var(--blue);
+  text-decoration-color: color-mix(in oklch, currentColor 40%, transparent);
   text-underline-offset: 0.18em;
 }
 .panel :is(a, summary):hover {
-  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
 }
 .panel :is(a, summary):active {
-  color: var(--mint);
+  color: var(--text);
 }
 .panel :is(a, summary):focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
 @container (width >= 710px) {
@@ -155,7 +166,7 @@
     margin-left: 50px;
   }
   .table svg {
-    width: 13px;
+    width: 17px;
     margin-right: 3px;
   }
   .panel .table thead th {

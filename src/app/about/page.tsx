@@ -1,6 +1,6 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { ArrowUpRight } from "lucide-react";
+import GridIcon from "@/components/GridIcon";
 import { latest, db } from "@/server/store";
 import { optional } from "@/server/grid";
 import { age, day, stamp } from "@/lib/time";
@@ -70,7 +70,7 @@ async function Registry() {
               <h3>
                 {row ? (
                   <a href={id === "open-meteo" ? "https://open-meteo.com/" : row.url}>
-                    {name} <ArrowUpRight size={15} />
+                    {name} <GridIcon name="external" size={14} />
                   </a>
                 ) : (
                   name

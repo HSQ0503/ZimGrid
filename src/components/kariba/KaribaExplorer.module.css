@@ -1,6 +1,4 @@
 .panel {
-  --overlay: color-mix(in oklch, var(--bg) 92%, transparent);
-  --hairline: rgb(255 255 255 / 0.14);
   margin: 0;
   overflow: hidden;
   border: 1px solid var(--line);
@@ -11,9 +9,20 @@
   container-type: inline-size;
 }
 .view {
+  /* The model and its elevation labels share the same palette in either theme. */
+  --overlay: rgb(8 19 30 / 94%);
+  --hairline: rgb(255 255 255 / 18%);
+  --text: #f5f9ff;
+  --muted: #c6d4e2;
+  --raised: #294157;
+  --soft: #114062;
+  --accent: #91ecff;
+  --amber: #ffbf6b;
+  color: var(--text);
+  color-scheme: dark;
   position: relative;
   isolation: isolate;
-  background: color-mix(in oklch, var(--panel), var(--blue) 8%);
+  background: #142736;
   height: clamp(300px, 37cqw, 480px);
 }
 .reading,
@@ -82,21 +91,22 @@
   border-left: 1px solid var(--hairline);
 }
 .panel button[aria-pressed="true"] {
-  color: var(--blue);
-  background: color-mix(in oklch, var(--blue) 17%, var(--panel));
+  color: var(--accent);
+  background: var(--soft);
 }
 .panel button:disabled {
   cursor: default;
   color: var(--muted);
 }
 .panel button:hover:enabled {
-  background: color-mix(in oklch, var(--text) 16%, var(--panel));
+  background: var(--raised);
 }
 .panel button:active:enabled {
-  background: color-mix(in oklch, var(--text) 23%, var(--panel));
+  color: var(--accent);
+  background: var(--soft);
 }
 .panel :is(button, input, canvas):focus-visible {
-  outline: 2px solid var(--mint);
+  outline: 2px solid var(--accent);
   outline-offset: -3px;
 }
 .model,
@@ -152,13 +162,13 @@
 }
 .section .dead {
   top: 87%;
-  background: none;
-  border: none;
+  border-color: transparent;
+  padding-block: 2px;
 }
 .section .surface {
   left: auto;
   right: 16px;
-  color: var(--blue);
+  color: var(--accent);
   font-size: 14px;
 }
 .section .surface b {
@@ -179,7 +189,7 @@
 }
 .track button {
   border-radius: 5px;
-  border: 1px solid var(--line);
+  border: 1px solid var(--border);
 }
 .track button:disabled {
   border-color: transparent;
@@ -189,9 +199,9 @@
   appearance: none;
   cursor: pointer;
   background:
-    linear-gradient(var(--blue), var(--blue)) left center no-repeat,
-    linear-gradient(var(--line), var(--line)) left center no-repeat;
-  accent-color: var(--blue);
+    linear-gradient(var(--series), var(--series)) left center no-repeat,
+    linear-gradient(var(--border), var(--border)) left center no-repeat;
+  accent-color: var(--series);
   width: 100%;
   margin: 0;
   height: 44px;
@@ -202,21 +212,21 @@
   width: 16px;
   height: 16px;
   background: var(--panel);
-  border: 4px solid var(--blue);
+  border: 4px solid var(--series);
   border-radius: 50%;
 }
 .track input::-moz-range-thumb {
   width: 8px;
   height: 8px;
   background: var(--panel);
-  border: 4px solid var(--blue);
+  border: 4px solid var(--series);
   border-radius: 50%;
 }
 .track input:active::-webkit-slider-thumb {
-  background: var(--blue);
+  background: var(--series);
 }
 .track input:active::-moz-range-thumb {
-  background: var(--blue);
+  background: var(--series);
 }
 @media (forced-colors: active) {
   .track input {
@@ -227,7 +237,6 @@
   color: var(--muted);
   font: 11px/1.5 var(--mono);
   padding-inline: 56px;
-  margin-top: -5px;
   pointer-events: none;
 }
 .timeline p {

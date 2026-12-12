@@ -38,7 +38,7 @@
 }
 .notices a.link {
   font-size: 13px;
-  color: var(--mint);
+  color: var(--accent);
   margin-top: 4px;
 }
 @media (max-width: 560px) {

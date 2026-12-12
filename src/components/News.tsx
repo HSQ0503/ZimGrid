@@ -7,10 +7,10 @@ export default function News({ items, brief }: { items: Article[] | null; brief:
   const published = publishable(items ?? [], new Date().toISOString()).slice(0, 4);
   return (
     <>
-      {brief && (
-        <section className={"panel " + styles.brief} aria-labelledby="brief">
+      {brief ? (
+        <section id="brief" className={"panel " + styles.brief} aria-labelledby="brief-title">
           <div className="between">
-            <h2 id="brief">Daily briefing</h2>
+            <h2 id="brief-title">Daily briefing</h2>
             <span className={styles.tag}>AI summary</span>
           </div>
           <p>{brief.summary}</p>
@@ -27,8 +27,13 @@ export default function News({ items, brief }: { items: Article[] | null; brief:
             </span>
           </div>
         </section>
+      ) : (
+        <section id="brief" className={"panel " + styles.brief}>
+          <h2>Daily briefing</h2>
+          <p>No summary is available for the latest readings.</p>
+        </section>
       )}
-      <section className={"panel " + styles.notices}>
+      <section id="notices" className={"panel " + styles.notices}>
         <h2>Public notices</h2>
         {!published.length && (
           <p className="sub">

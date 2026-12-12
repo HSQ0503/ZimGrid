@@ -50,20 +50,20 @@ async function Calculator() {
       />
       <aside className={styles.notes} aria-label="Starting values and assumptions">
         <div>
-          <h3>Station output</h3>
+          <h3>Generation data</h3>
           <p>
-            We checked <a href={url}>ZPC</a>{" "}
+            <a href={url}>ZPC</a> gives no observation time. We fetched the figures{" "}
             <time dateTime={collected} title={stamp(collected)}>
               {age(collected)}
             </time>
-            . The readings are undated. Hwange includes units 1–8.
+            . Hwange includes units 1–8.
           </p>
         </div>
         <div>
           <h3>Demand and imports</h3>
           <p>
-            Starting values use <a href={sapp.url}>SAPP’s {sapp.period} estimates</a> of potential peak demand
-            and firm imports.
+            The sliders start at <a href={sapp.url}>SAPP’s {sapp.period} estimates</a> for peak demand and
+            firm imports.
           </p>
         </div>
         <div>
@@ -83,7 +83,7 @@ export default function SimulatorPage() {
     <section className={styles.page}>
       <h1>Grid simulator</h1>
       <p className={styles.intro}>
-        Adjust generation, imports and demand to see the estimated shortfall or surplus.
+        Adjust generation, imports and demand to estimate Zimbabwe’s power shortfall or surplus.
       </p>
       <Suspense
         fallback={

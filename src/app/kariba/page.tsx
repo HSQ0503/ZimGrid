@@ -1,8 +1,8 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { ArrowUpRight, ChevronDown } from "lucide-react";
+import GridIcon from "@/components/GridIcon";
 import KaribaExplorer from "@/components/kariba/KaribaExplorer";
-import { recentSeries, type Sample } from "@/components/LakePlot";
+import { recentSeries, type Sample } from "@/lib/lake";
 import { day, age, catDate } from "@/lib/time";
 import { lakeHistory, optional, freshness } from "@/server/grid";
 import { latest } from "@/server/store";
@@ -49,7 +49,7 @@ function History({ series }: { series: Sample[] }) {
         ))}
         <svg viewBox="0 0 600 150" preserveAspectRatio="none">
           {[current, prior].map((set, index) => (
-            <g key={index} stroke={index === 0 ? "var(--blue)" : "var(--muted)"}>
+            <g key={index} stroke={index === 0 ? "var(--series)" : "var(--muted)"}>
               {set.map((s, i) => {
                 const prev = set[i - 1];
                 return (
@@ -92,7 +92,7 @@ function History({ series }: { series: Sample[] }) {
       )}
       <details>
         <summary>
-          Daily observations <ChevronDown size={15} aria-hidden />
+          Daily observations <GridIcon name="chevronDown" size={15} />
         </summary>
         <table>
           <thead>
@@ -145,7 +145,7 @@ function Allocation() {
         Less water is available in {year}. Daily output still depends on when operators release it.
       </p>
       <a className={styles.source} href={allocation.url}>
-        ZRA communiqué · {day(allocation.meetingDate)} <ArrowUpRight size={15} aria-hidden />
+        ZRA communiqué · {day(allocation.meetingDate)} <GridIcon name="external" size={14} />
       </a>
     </section>
   );
@@ -158,7 +158,10 @@ async function Lake() {
   if (!point || !history)
     return (
       <p className={`panel ${styles.status}`} role="status">
-        No lake observations available. <a href={zra}>Check ZRA ↗</a>
+        No lake observations available.{" "}
+        <a href={zra}>
+          Check ZRA <GridIcon name="external" size={14} />
+        </a>
       </p>
     );
   const distance = point.level - 475.5;
@@ -177,7 +180,7 @@ async function Lake() {
           Latest observation · <time dateTime={point.date}>{day(point.date)}</time> · {age(point.date)}
         </span>
         <a href={zra}>
-          ZRA <ArrowUpRight size={14} aria-hidden />
+          ZRA <GridIcon name="external" size={14} />
         </a>
       </p>
       <dl className={styles.facts} aria-label="Latest Kariba observations">
@@ -210,7 +213,7 @@ async function Lake() {
           <dt>
             {flow ? (
               <a href={flow.url}>
-                Victoria Falls flow <ArrowUpRight size={13} aria-hidden />
+                Victoria Falls flow <GridIcon name="external" size={13} />
               </a>
             ) : (
               "Victoria Falls flow"
@@ -235,7 +238,7 @@ async function Lake() {
       {point.storage !== null && (
         <>
           <Scenarios date={point.date} level={point.level} storage={point.storage} inflowM3s={inflowM3s} />
-          <p className="sub">
+          <p className={`sub ${styles.gauge}`}>
             {flow ? (
               <>
                 Victoria Falls gauge · <a href={flow.url}>ZRA</a> · {freshness(flow)}

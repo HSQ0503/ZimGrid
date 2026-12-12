@@ -41,8 +41,8 @@ function Chart({
       <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
         <defs>
           <linearGradient id={id + "fill"} x2="0" y2="1">
-            <stop stopColor="var(--blue)" stopOpacity=".16" />
-            <stop offset="1" stopColor="var(--blue)" stopOpacity=".01" />
+            <stop stopColor="var(--series)" stopOpacity=".16" />
+            <stop offset="1" stopColor="var(--series)" stopOpacity=".01" />
           </linearGradient>
           <pattern id={id + "pattern"} patternUnits="userSpaceOnUse" width="1.25" height="4">
             <path
@@ -68,7 +68,7 @@ function Chart({
               x2="100"
               y1={y(supply)}
               y2={y(supply)}
-              stroke="var(--mint)"
+              stroke="var(--muted)"
               vectorEffect="non-scaling-stroke"
               strokeWidth="1.8"
               strokeDasharray="7 4"
@@ -78,7 +78,7 @@ function Chart({
         <polyline
           points={path}
           fill="none"
-          stroke="var(--blue)"
+          stroke="var(--series)"
           strokeLinejoin="round"
           strokeWidth="2"
           vectorEffect="non-scaling-stroke"
@@ -119,7 +119,7 @@ function Chart({
   );
 }
 
-export default function Curve({ hours, summary = false }: { hours: ForecastHour[]; summary?: boolean }) {
+export default function Curve({ hours }: { hours: ForecastHour[] }) {
   const peak = hours.reduce((best, h, i) => (h.demandMw > hours[best].demandMw ? i : best), 0);
   const [index, select] = useState(peak);
   const picked = hours[index];
@@ -163,33 +163,31 @@ export default function Curve({ hours, summary = false }: { hours: ForecastHour[
           {index === peak ? "Peak demand" : "Show peak"}
         </button>
       </div>
-      {!summary && (
-        <details>
-          <summary>All hourly estimates in MW</summary>
-          <table>
-            <thead>
-              <tr>
-                <th>CAT</th>
-                <th>Demand</th>
-                <th>Supply</th>
-                <th>Gap</th>
+      <details>
+        <summary>All hourly estimates in MW</summary>
+        <table>
+          <thead>
+            <tr>
+              <th>CAT</th>
+              <th>Demand</th>
+              <th>Supply</th>
+              <th>Gap</th>
+            </tr>
+          </thead>
+          <tbody>
+            {hours.map((h) => (
+              <tr key={h.targetAt}>
+                <th>
+                  {day(h.targetAt).slice(0, -5)} · {hour(h.hour)}
+                </th>
+                <td>{value(h.demandMw)}</td>
+                <td>{value(h.supplyMw)}</td>
+                <td>{value(h.shortfallMw)}</td>
               </tr>
-            </thead>
-            <tbody>
-              {hours.map((h) => (
-                <tr key={h.targetAt}>
-                  <th>
-                    {day(h.targetAt).slice(0, -5)} · {hour(h.hour)}
-                  </th>
-                  <td>{value(h.demandMw)}</td>
-                  <td>{value(h.supplyMw)}</td>
-                  <td>{value(h.shortfallMw)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </details>
-      )}
+            ))}
+          </tbody>
+        </table>
+      </details>
     </div>
   );
 }
