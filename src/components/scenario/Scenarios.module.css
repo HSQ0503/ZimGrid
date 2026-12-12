@@ -25,10 +25,10 @@
 .date { position: absolute; bottom: -29px; transform: translateX(-50%); white-space: nowrap }
 .table { width: 100%; font-size: clamp(12px, 3.7cqw, 15px); text-align: right; border-collapse: collapse }
 .table caption { padding-bottom: 12px; font-size: 14px; font-weight: 650; text-align: left }
-.table th, .table td { width: auto; padding: 10px 0; border-bottom: 1px solid #253442 }
-.table td { font-size: inherit; white-space: nowrap }
-.table thead th { color: #a4b6c5; font-weight: 500; font-size: .9em }
-.table tr > :first-child { text-align: left; width: auto }
+.panel .table th, .panel .table td { width: auto; padding: 10px 0 10px 6px; border-bottom: 1px solid #253442 }
+.panel .table td { font-size: inherit; white-space: nowrap }
+.panel .table thead th { color: #a4b6c5; font-weight: 500; font-size: .9em }
+.panel .table tr > :first-child { text-align: left; width: auto; padding-left: 0 }
 .table tbody th { font-weight: 650 }
 .table svg { display: inline; vertical-align: middle; margin-right: 5px }
 .panel .note { font-size: 13px; margin-bottom: 10px }

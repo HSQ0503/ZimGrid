@@ -1,0 +1,41 @@
+# How ZimGrid calculates estimates
+
+## National outlook
+
+The forecast answers one conditional question. If domestic generation stayed at the last reported value, how much additional supply might the country need over the next 24 hours? A positive gap could be filled with imports. It cannot tell a household whether its electricity will go off.
+
+- The issue time comes from the collector. The first target starts at the next full hour. All 24 targets are stored as UTC instants and the load profile uses Central Africa Time, UTC+2.
+- **Demand is estimated.** The [August 2026 SAPP report, table 1](https://sapp.co.zw/sites/default/files/R08-SAPP%20MONTHLY%20REPORT%20AUGUST%202026.pdf#page=5) gives Zimbabwe's potential peak without load shedding as 1,693 MW. It was the latest monthly report on the [SAPP index](https://sapp.co.zw/monthly-reports-0) when checked on 12 December 2026. A new report requires a new reference entry. Preserve previous issues with their original inputs.
+- [ZETDC's FAQ](https://www.zetdc.co.zw/?ufaq=why-do-we-shed-during-the-times-when-we-need-electricity-most-not-at-other-times-of-the-day) identifies peaks at 08:00–11:00 and 18:00–21:00. The [2014 IDBZ/ZPC prospectus, section 5.2](https://www.idbz.co.zw/sites/default/files/IDBZ-ZPC-PROSPECTUS-20112014.pdf#page=40) illustrates a morning peak about 85% of the evening peak. The model uses that approximate ratio. The other hourly weights are assumptions. There are no measured hourly demand values in this profile.
+- **Supply is estimated by persistence.** Hold domestic generation flat across the horizon. The gap is the larger of zero and estimated demand minus domestic supply. Hourly imports, reserves, local constraints, storage dispatch, planned trips and losses are unknown. The simulator lets readers vary imports, starting from the same SAPP table's 150 MW estimate for firm imports.
+- The model rejects a fetch older than two hours, any known observation or publication older than 24 hours, future times, missing totals and invalid generation. In that case only estimated demand remains. A recent fetch of an undated page is explicitly flagged because its underlying age is unknown.
+
+### Accuracy
+
+Store the issue time, input snapshot, model version, reference period, assumed weights and target hours before evaluating outcomes. Compare each forecast with a later reading of the same source in the target hour. Signed error in MW is forecast minus actual. Absolute error is its magnitude. For each horizon, count each issued target once. Only calculate mean absolute error from genuinely timestamped observations and always give a sample count.
+
+When the observation time is missing, the scorer uses the publication time or, failing that, the fetch time and marks the comparison as a snapshot. An unchanged webpage can produce a zero difference while actual generation varies. Exclude snapshot comparisons from accuracy claims. Scoring hourly demand and outage predictions would require independent measured outcomes.
+
+## Kariba scenarios
+
+These are sensitivity tests. They show how the lake might behave under three different inflow patterns. The scenarios have no assigned probabilities.
+
+1. Multiply the latest usable percentage by [64.8 billion m³ of live capacity](https://www.zambezira.org/file/3657/download?token=D-IbDAa6#page=12). Interpolate elevation separately above and below the actual observation, anchoring the ends at [475.50 m and 488.50 m](https://zambezira.org/hydrology/lake-levels). This approximates the reservoir shape.
+2. Repeat monthly gross inflows from [ZRA 2024, figure 22](https://www.zambezira.org/sites/default/files/ZAMBEZI%20RIVER%20AUTHORITY%202024%20ANNUAL%20REPORT_FINAL.pdf#page=41) for the dry case and [ZRA 2023, figure 15](https://www.zambezira.org/sites/default/files/ZAMBEZI%20RIVER%20AUTHORITY%202023%20ANNUAL%20REPORT_24%20June%202024.pdf#page=37) for the wetter case. Central is the midpoint of those two years. Within a month each day gets an equal share. Rounded monthly volumes sum to 20.16 and 46.17 billion m³ respectively, each 0.01 below its reported annual total.
+3. When a [Victoria Falls reading](https://zambezira.org/hydrology/river-flows) is available, divide it by 0.8 to approximate total inflow. Reduce that proxy's weight from 100% on day one to zero on day eight. The upper catchment supplied roughly 80% of annual gross inflow in 2022–24 according to [ZRA 2024, table 2](https://www.zambezira.org/sites/default/files/ZAMBEZI%20RIVER%20AUTHORITY%202024%20ANNUAL%20REPORT_FINAL.pdf#page=40). Daily shares and travel times vary.
+4. Add inflow and subtract evaporation, turbine discharge and spill. Use 9 billion m³ per year for evaporation, close to annual losses of 8.95–9.04 billion m³ in the same table. Spread the [4 December 2026 ZRA allocation](https://zambezira.org/sites/default/files/COMMUNIQU%C3%89_44TH%20ZRA%20COM%20MEETING_4%20DEC%202026.pdf#page=2) evenly across each year. It falls from 36 billion m³ in 2026 to 23 billion m³ in 2027. Both countries share the water. Stop when the published allocation runs out. Limit withdrawals to available usable water and count overflow as spill.
+5. Convert the turbine volume to m³/s. Combined power in MW equals efficiency × 1,000 kg/m³ × 9.81 m/s² × flow × effective head in metres ÷ 1,000,000. The model assumes 90% efficiency and 90 m effective head at 480 m elevation. Report the final level and storage every 30 days and mean power for each 30-day interval. Operational dispatch can differ considerably.
+
+The tests replay ZRA's reported 2024 water balance. Starting with 7.76 billion m³, adding 20.17 and subtracting 8.95 for evaporation and 17.73 for turbines leaves 1.25 billion m³, matching table 2. This checks conservation of water. It does not validate future rainfall or output.
+
+## Historical extracts and exclusions
+
+Source URLs, retrieval times, PDF locations and file fingerprints are recorded in [documents.json](../tests/fixtures/model/documents.json) and [history.json](../tests/fixtures/model/history.json). These are small one-time extracts. They are not live inputs to the hourly model.
+
+| Source | Extract | Limitation |
+| --- | --- | --- |
+| [Ember yearly electricity data](https://ember-energy.org/data/yearly-electricity-data/) | [Zimbabwe annual balances in TWh, 2000–2024](../tests/fixtures/model/ember-zwe-twh.csv) from the global CSV. Keep ISO code ZWE, pivot named sources using the generation column. | Net imports can be negative. Annual demand includes trade and gives no hourly profile. |
+| [ZIMSTAT Q1 2026](https://www.zimstat.co.zw/wp-content/uploads/production/Energy/2026/Q1/IEG_Q1_2026.pdf#page=9) | Appendix A monthly national generation in GWh from January 2019 through March 2026, plus Q1 2026 trade figures from sections 3 and 4. | Some published quarterly totals differ from the sum of monthly rows. Keep each source's reported values. |
+| [RBZ Q3 2026](https://www.rbz.co.zw/documents/quarterly_review/2026/Quarterly_Economic_Review_Q3_2026.docx.pdf#page=16) | Table 8 includes Q3 2025 and Q2–Q3 2026 station energy in GWh. Hwange units 7 and 8 appear separately as HESCO. | Q3 2025 totals differ between RBZ (3,059.36 GWh) and ZIMSTAT (3,030.3 GWh). The cause is unverified. |
+| [Copernicus GloFAS](https://ewds.climate.copernicus.eu/datasets/cems-glofas-forecast?tab=overview) | The v5 forecast catalogue describes 0.05° daily discharge grids. A separate [Open-Meteo GloFAS v4](https://open-meteo.com/en/docs/flood-api) [test response](../tests/fixtures/model/glofas-victoria-falls.json) was sampled near Victoria Falls. | The v4 grid cell returned 0.08 m³/s on 7 December 2026 against 346 m³/s at the [ZRA gauge](../tests/fixtures/zra-river.html). It may represent a different stream. Reject it pending river alignment and out-of-sample evaluation. No raw v5 forecast was ingested. |
+| [CHIRPS v3](https://www.chc.ucsb.edu/data/chirps3) | Three raw precipitation samples from the October 2026 Africa monthly BIL. Read a signed little-endian 16-bit value at byte offset `2 × (1500 × row + column)`. | Point rainfall cannot be treated as catchment runoff. A catchment mask and calibrated runoff model are needed before it can inform these scenarios. |

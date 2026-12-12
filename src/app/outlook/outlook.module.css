@@ -1,0 +1,29 @@
+.page {display:grid;gap:20px}
+.page h1 {margin-bottom:-16px}
+.split {display:grid;grid-template-columns:minmax(0,1.75fr) minmax(300px,1fr);align-items:start;gap:20px}
+.page section>p {font-size:14px;line-height:1.7;color:#bdcfda;margin-top:14px}
+.page section>p.peak {font-size:clamp(32px,4vw,46px);color:var(--amber);line-height:1.15;letter-spacing:-.045em;font-weight:740;margin-top:24px}
+.page section>p.time {font:13px var(--mono);color:var(--muted);margin:22px 0 12px}
+.readout {display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.readout span {display:block;font-size:13px;color:var(--muted)}
+.readout b {font-size:clamp(24px,3.5vw,36px);letter-spacing:-.04em}
+.chart {position:relative;margin:30px 20px 52px 55px;height:210px}
+.chart svg {width:100%;height:100%;position:relative;overflow:visible}
+.gridline {display:flex;align-items:center;justify-content:flex-end;position:absolute;left:-55px;right:0;transform:translateY(-50%);font:12px var(--mono);color:var(--muted);gap:12px}
+.gridline:after {content:"";height:1px;width:calc(100% - 55px);background:var(--line)}
+.cursor {position:absolute;top:0;height:100%;width:1px;background:#b4d3ed99}
+.cursor i {position:absolute;transform:translate(-50%,-50%);width:13px;height:13px;border:2px solid var(--text);background:#1883ac;border-radius:100%}
+.chart input {position:absolute;inset:-8px;width:calc(100% + 16px);height:calc(100% + 16px);opacity:0;cursor:ew-resize}
+.chart:focus-within {outline:2px solid var(--blue);outline-offset:8px}
+.chart label {position:absolute;bottom:-32px;color:var(--muted);font:12px var(--mono);transform:translateX(-50%)}
+.page summary {padding:14px 0 6px;font-size:14px;color:var(--mint);font-weight:680}
+.page td,.page th {width:auto}
+@media(max-width:850px){.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){
+ .page {gap:16px}
+ .readout {gap:6px}
+ .readout span,.page section>p.time {font-size:11px}
+ .chart{height:155px;margin-left:40px;margin-right:10px}
+ .chart label,.gridline {font-size:10px}
+ .page th,.page td {font-size:12px;padding:12px 2px}
+}

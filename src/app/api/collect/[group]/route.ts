@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { collectGroup } from "@/server/collect";
+import { issueForecast } from "@/server/forecast";
 
 export const maxDuration = 120;
 
@@ -13,5 +14,8 @@ export async function GET(request: Request, { params }: { params: Promise<{group
   const { group } = await params;
   if (group !== "water" && group !== "power") return new Response(null, { status: 404 });
   const results = await collectGroup(group);
-  return Response.json(results, { status: results.some(r => "failed" in r) ? 502 : 200 });
+  const zpc = results.find(r => r.source==="zpc");
+  const forecast = zpc && !("skipped" in zpc)
+    ? await issueForecast("snapshot" in zpc ? zpc.snapshot : null) : null;
+  return Response.json({results,forecast}, { status: results.some(r => "failed" in r) ? 502 : 200 });
 }

@@ -13,3 +13,4 @@ export function age(iso: string) {
   return Math.floor(minutes/1440) + "d ago";
 }
 export const fmt = (n: number) => n.toLocaleString("en-GB");
+export const olderThan = (iso: string, hours: number) => Date.now() - Date.parse(iso) > hours*3600000;
