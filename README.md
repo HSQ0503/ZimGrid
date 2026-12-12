@@ -2,6 +2,8 @@
 
 [ZimGrid](https://zimgrid.vercel.app) compares published electricity generation and Kariba water levels in Zimbabwe. Its 24-hour outlook estimates the national gap before imports. There is no suburb-level prediction.
 
+- [My power](https://zimgrid.vercel.app/residents) checks published local notices and shows estimated national pressure separately. [Method and limits](docs/residents.md)
+- [Zimbabwe grid map](https://zimgrid.vercel.app/grid) with [transmission data](docs/gridmap.md), [place search](docs/places.md) and [ZETDC service areas](docs/service-areas.md)
 - [Source scope](docs/build-now.md)
 - [Equations, assumptions and evaluation](docs/model.md)
 - [Work that needs more data](docs/later.md)
@@ -29,7 +31,8 @@ GitHub pushes to main deploy to Vercel. The UTC schedules are in [vercel.json](v
 | --- | --- |
 | `/api/collect/power` | Hourly ZPC, ZESA and Open-Meteo checks followed by a forecast and comparison against prior issues |
 | `/api/collect/water` | Daily ZRA lake, flows and discharge reports |
-| `/api/collect/notices` | Daily ZETDC notices and ZRA releases. Records marked for review stay out of the public feed |
+| `/api/collect/local` | Hourly checks for local power notices from ZETDC and ZESA. Only reviewed or validated ZETDC records enter the public feed |
+| `/api/collect/notices` | Daily ZRA releases. Records marked for review stay out of the public feed |
 
 The atomic source claim prevents duplicate checks. A failed parse logs an error without writing a snapshot or readings. Inspect Vercel function logs and compare `sources.attempted_at` with the latest successful collection on the [data page](https://zimgrid.vercel.app/about). The `latest` view only includes complete snapshots. Raw HTML is private.
 

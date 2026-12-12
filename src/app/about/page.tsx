@@ -6,6 +6,10 @@ import { optional } from "@/server/grid";
 import { age, day, stamp } from "@/lib/time";
 import { allocation, sapp, peakHoursUrl } from "@/model/references";
 import { noticeFeeds } from "@/ai/discovery";
+import { cases } from "@/model/resident";
+import { zesaBoard } from "@/lib/board-url";
+import { utilityLinks } from "@/service-areas";
+import Link from "next/link";
 import styles from "./page.module.css";
 
 export const metadata = {
@@ -151,6 +155,88 @@ export default function About() {
       <Suspense fallback={<p>Loading source checks…</p>}>
         <Registry />
       </Suspense>
+      <section id="residents" className="panel prose">
+        <h2>Checking power at home</h2>
+        <h3>What a local result means</h3>
+        <p>
+          <Link href="/residents" prefetch={false}>
+            My power
+          </Link>{" "}
+          matches the name you select with dated maintenance and load-shedding notices. We check{" "}
+          <a href={noticeFeeds.zetdc}>ZETDC</a> and <a href={zesaBoard}>ZESA</a> hourly. A cut listed for an
+          area might affect only some properties. An empty list cannot rule out a fault, an unannounced
+          interruption or a notice published elsewhere.
+        </p>
+        <p>
+          We withhold a negative result if either notice check failed, is over two hours old or has unresolved
+          items. A changed ZESA notice board needs review. The{" "}
+          <a href={utilityLinks.app}>official ZETDC Android app</a> may have additional schedules.
+        </p>
+        <h3>Why the national answer can differ</h3>
+        <p>
+          The resident view uses five{" "}
+          <a href="https://www.sapp.co.zw/monthly-reports-0">Southern African Power Pool reports</a>. For each
+          coming hour, we scale the assumed demand pattern to each month’s potential peak. We add that month’s
+          estimated firm imports to the latest undated ZPC generation figure. These are historical examples.
+          Today’s demand and imports may be different.
+        </p>
+        <p>
+          “Yes” means every example shows a shortfall at the same hour. “Possibly” means the examples
+          disagree. “No” requires a full window without an estimated gap in any example. The dashboard shows
+          the gap before imports, using the August reference alone. Neither calculation identifies which
+          homes, if any, will lose power.
+        </p>
+        <details>
+          <summary>Demand and import estimates by report</summary>
+          <table className={styles.reports}>
+            <caption className="sr-only">Zimbabwe estimates in megawatts, Table 1 in each report</caption>
+            <thead>
+              <tr>
+                <th>Report</th>
+                <th>Peak demand</th>
+                <th>Firm imports</th>
+              </tr>
+            </thead>
+            <tbody>
+              {cases.map((row) => (
+                <tr key={row.period}>
+                  <th scope="row">
+                    <a href={row.url}>{row.period}</a>
+                  </th>
+                  <td>{row.peakMw} MW</td>
+                  <td>{row.importsMw} MW</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </details>
+        <h3>Location and map coverage</h3>
+        <p>
+          Your browser downloads the same Zimbabwe place index as everyone else. Address text stays in the
+          browser. We ignore house numbers. A street or suburb marker represents a general area. The{" "}
+          <a href={utilityLinks.regions}>utility service regions</a> identify offices, not the wires connected
+          to your property.
+        </p>
+        <p>
+          The{" "}
+          <Link href="/grid" prefetch={false}>
+            transmission map
+          </Link>{" "}
+          and address index use{" "}
+          <a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a> via{" "}
+          <a href="https://download.geofabrik.de/africa/zimbabwe.html">Geofabrik</a>, dated 11 December 2026.
+          Boundaries and Lake Kariba are from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.
+          Coverage is incomplete. Download the{" "}
+          <a href="/places/zw.json" download>
+            place index
+          </a>{" "}
+          and{" "}
+          <a href="/gridmap/zimbabwe.json" download>
+            line map
+          </a>
+          . <a href="/places/LICENSE.txt">Place index · ODbL 1.0</a>.
+        </p>
+      </section>
       <section className="panel prose">
         <h2>Estimates and limits</h2>
         <h3>Power generation and demand</h3>
@@ -179,7 +265,7 @@ export default function About() {
         </p>
         <h3>Notices and AI</h3>
         <p>
-          We check <a href={noticeFeeds.zetdc}>ZETDC’s public notices</a> and{" "}
+          We check <a href={noticeFeeds.zetdc}>ZETDC’s public notices</a> hourly and{" "}
           <a href={noticeFeeds.zra}>ZRA releases</a> daily. Claude extracts relevant fields and writes short
           summaries from saved figures. We hold uncertain notices for review and reject invalid output. Always
           check the original notice. A missing notice does not establish that supply is available.

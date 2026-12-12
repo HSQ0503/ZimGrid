@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import Link from "next/link";
 import { Suspense } from "react";
-import Navigation, { ThemeButton } from "@/components/Navigation";
+import { SiteFrame, ThemeButton } from "@/components/Navigation";
 import GridSearch from "@/components/GridSearch";
 import GridIcon from "@/components/GridIcon";
 import { articles, publishable } from "@/server/news";
@@ -38,6 +38,9 @@ function Toolbar() {
         <Search />
       </Suspense>
       <div className="tools-right">
+        <Link className="my-power" href="/residents" prefetch={false}>
+          <GridIcon name="home" size={17} /> My power
+        </Link>
         <Link
           prefetch={false}
           className="tool"
@@ -77,21 +80,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a className="skip" href="#main">
           Skip to content
         </a>
-        <Suspense>
-          <Navigation />
+        <Suspense fallback={<p className="empty wrap">Loading ZimGrid…</p>}>
+          <SiteFrame toolbar={<Toolbar />}>{children}</SiteFrame>
         </Suspense>
-        <div className="workspace">
-          <Toolbar />
-          <main className="wrap" id="main">
-            {children}
-          </main>
-          <footer className="wrap">
-            <span>ZimGrid · Independent electricity data</span>
-            <Link prefetch={false} href="/about">
-              Sources &amp; methodology
-            </Link>
-          </footer>
-        </div>
       </body>
     </html>
   );

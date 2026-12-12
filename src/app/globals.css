@@ -588,6 +588,97 @@ summary:hover {
 :root[data-switching-theme] *::after {
   transition: none !important;
 }
+.my-power {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-height: 36px;
+  background: var(--accent);
+  color: var(--bg);
+  padding: 0 14px;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 570;
+  white-space: nowrap;
+}
+.my-power:hover {
+  color: var(--bg);
+  background: color-mix(in oklch, var(--accent), var(--text) 21%);
+}
+.tools .my-power {
+  margin-right: 10px;
+}
+.simple-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  max-width: 1090px;
+  margin: auto;
+  padding-inline: 20px;
+  min-height: 68px;
+}
+.simple-head .brand {
+  margin-right: auto;
+  padding: 0;
+}
+.simple-head > a:nth-child(2) {
+  font-size: 13px;
+  font-weight: 540;
+  color: var(--subtle);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.simple-head > a:nth-child(2):hover {
+  color: var(--accent);
+}
+body:has(.simple-page) {
+  padding-bottom: 0;
+}
+.grid-page {
+  display: grid;
+  gap: var(--gap);
+}
+.grid-page > p {
+  color: var(--muted);
+  max-width: 74ch;
+}
+.grid-page > .between {
+  flex-wrap: wrap;
+}
+@media (max-width: 759px) {
+  .tools-right .tool[href] {
+    display: none;
+  }
+  .tools .my-power {
+    margin: 0 0 0 2px;
+    order: 2;
+    min-height: 36px;
+    padding: 0 9px;
+    font-size: 12px;
+  }
+  .simple-head {
+    padding-inline: var(--gutter);
+    min-height: 56px;
+    gap: 9px;
+  }
+  .grid-page {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 355px) {
+  .tools .my-power svg {
+    display: none;
+  }
+  .tools .my-power {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .simple-head .brand {
+    font-size: 16px;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

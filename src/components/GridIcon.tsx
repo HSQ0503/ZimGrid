@@ -1,6 +1,31 @@
 const tint = { fill: "currentColor", fillOpacity: 0.18 };
 
 const symbols = {
+  home: (
+    <>
+      <path d="M3.5 10 12 3l8.5 7v10H3.5Z" {...tint} />
+      <path d="M2 11 12 2.8 22 11M13 8l-4 5h6l-4 4" />
+    </>
+  ),
+  pin: (
+    <>
+      <path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z" {...tint} />
+      <circle cx="12" cy="10" r="2.8" />
+    </>
+  ),
+  map: (
+    <>
+      <path d="m2.5 5 6-2.5 7 2.5 6-2.5V19l-6 2.5-7-2.5-6 2.5z" {...tint} />
+      <path d="M8.5 2.5V19m7-14v16.5" />
+    </>
+  ),
+  phone: <path d="m7 3 3 5-3 2c1.6 3.4 3.7 5.4 7 7l2-3 5 3-1.5 4C11 21 3 13 3 4.5Z" {...tint} />,
+  shield: (
+    <>
+      <path d="m12 2 8 3v6c0 5-4 9-8 11-4-2-8-6-8-11V5Z" {...tint} />
+      <path d="m8.5 11.5 2.5 2.6 4.8-5" />
+    </>
+  ),
   overview: (
     <>
       <path d="m6 21 6-18.5L18 21 9 11.5h6L6 21Z" {...tint} />

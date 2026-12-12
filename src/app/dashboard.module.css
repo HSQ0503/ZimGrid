@@ -64,7 +64,11 @@
   margin-top: 16px;
   font-size: 13px;
 }
-.info a {
+.info span a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.info > a {
   color: var(--accent);
   font-weight: 540;
   margin-left: auto;
@@ -233,7 +237,7 @@
     grid-row: 1;
     margin: -10px -10px;
   }
-  .info a {
+  .info > a {
     grid-column: 2;
     min-height: 36px;
     margin: -3px 0 -6px;

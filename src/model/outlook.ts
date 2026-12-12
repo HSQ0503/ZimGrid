@@ -3,8 +3,7 @@ import { peakHoursUrl, profileUrl, sapp } from "./references";
 const hourMs = 3600000;
 // Percent of the monthly potential peak by CAT hour. These are assumptions.
 const loadPercent = [
-  58, 58, 59, 60, 62, 65, 70, 78, 83, 85, 83, 78,
-  73, 72, 72, 72, 74, 79, 92, 100, 91, 76, 66, 60,
+  58, 58, 59, 60, 62, 65, 70, 78, 83, 85, 83, 78, 73, 72, 72, 72, 74, 79, 92, 100, 91, 76, 66, 60,
 ] as const;
 
 export type Generation = {
@@ -31,6 +30,7 @@ export type Forecast = {
     peakMw: number;
     period: string;
     profile: readonly number[];
+    demandCases?: import("./resident").DemandCase[];
     sources: string[];
   };
   hours: ForecastHour[];
@@ -70,7 +70,7 @@ export function outlook(issuedAt: string, input: Generation | null): Forecast {
   const hours = loadPercent.map((_, index) => {
     const target = new Date((Math.floor(issued / hourMs) + 1 + index) * hourMs);
     const hour = (target.getUTCHours() + 2) % 24;
-    const demandMw = Math.round(sapp.peakMw * loadPercent[hour] / 100);
+    const demandMw = Math.round((sapp.peakMw * loadPercent[hour]) / 100);
     const shortfallMw = supplyMw === null ? null : Math.max(0, demandMw - supplyMw);
     return { targetAt: target.toISOString(), hour, demandMw, supplyMw, shortfallMw };
   });

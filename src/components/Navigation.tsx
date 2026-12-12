@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import GridIcon, { type IconName } from "./GridIcon";
 
 const items = [
@@ -14,6 +14,7 @@ const items = [
 ] as const;
 
 const reports = [
+  { href: "/grid", label: "Grid map", icon: "map" },
   { href: "/#brief", label: "Daily briefing", icon: "list" },
   { href: "/#notices", label: "Public notices", icon: "bell" },
   { href: "/outlook#log", label: "Forecast log", icon: "calendar" },
@@ -67,9 +68,11 @@ export function ThemeButton() {
     // Paint foregrounds and surfaces together before restoring hover transitions.
     root.dataset.switchingTheme = "";
     root.dataset.theme = mode;
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      delete root.dataset.switchingTheme;
-    }));
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        delete root.dataset.switchingTheme;
+      }),
+    );
     try {
       localStorage.setItem("zimgrid-theme", mode);
     } catch {
@@ -107,19 +110,59 @@ function DestinationLink({ item, active }: { item: Destination; active: boolean 
   );
 }
 
-export default function Navigation() {
+function Brand() {
+  return (
+    <Link href="/" className="brand" aria-label="ZimGrid home">
+      <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden>
+        <rect width="36" height="36" rx="9" fill="#5532db" />
+        <path d="M7 7h23L19 17H8l6-5H6z" fill="#fff" />
+        <path d="M29 29H6l11-10h11l-6 5h8z" fill="#c6bcff" />
+      </svg>
+      ZimGrid
+    </Link>
+  );
+}
+
+export function SiteFrame({ children, toolbar }: { children: ReactNode; toolbar: ReactNode }) {
+  const current = usePathname();
+  if (current === "/residents")
+    return (
+      <div className="simple-page">
+        <header className="simple-head">
+          <Brand />
+          <Link href="/" prefetch={false}>
+            Dashboard
+          </Link>
+          <ThemeButton />
+        </header>
+        <main id="main">{children}</main>
+      </div>
+    );
+  return (
+    <>
+      <Navigation />
+      <div className="workspace">
+        {toolbar}
+        <main className="wrap" id="main">
+          {children}
+        </main>
+        <footer className="wrap">
+          <span>ZimGrid · Independent electricity data</span>
+          <Link prefetch={false} href="/about">
+            Sources &amp; methodology
+          </Link>
+        </footer>
+      </div>
+    </>
+  );
+}
+
+function Navigation() {
   const current = usePathname();
   const hash = usePageHash();
   return (
     <header className="rail">
-      <Link href="/" className="brand" aria-label="ZimGrid home">
-        <svg width="30" height="30" viewBox="0 0 36 36" aria-hidden>
-          <rect width="36" height="36" rx="9" fill="#5532db" />
-          <path d="M7 7h23L19 17H8l6-5H6z" fill="#fff" />
-          <path d="M29 29H6l11-10h11l-6 5h8z" fill="#c6bcff" />
-        </svg>
-        ZimGrid
-      </Link>
+      <Brand />
       <nav aria-label="Main">
         {items.map((item) => (
           <DestinationLink key={item.href} item={item} active={item.href === current} />

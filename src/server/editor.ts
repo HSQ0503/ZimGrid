@@ -11,14 +11,14 @@ import { db } from "./store";
 
 export async function collectNotices() {
   const due = await db<boolean>("rpc/claim_source", {
-    source: "notices",
-    link: noticeFeeds.zetdc,
+    source: "zra-notices",
+    link: noticeFeeds.zra,
     minutes: 1435,
   });
   if (!due) return { skipped: true };
   const existing = await articles();
   const known = new Set(existing.map((r) => r.notice.listingUrl + "|" + r.notice.publishedAt));
-  const notices = await discoverNotices(fetch, Date.now(), known);
+  const notices = await discoverNotices(fetch, Date.now(), known, ["zra"]);
   const collectedAt = new Date().toISOString();
   const results = await Promise.allSettled(
     notices.map(async (input) => {

@@ -10,6 +10,13 @@ type Entry = { title: string; href: string; icon: IconName; keywords?: string; a
 const shortcuts: Entry[] = [
   { title: "Overview", href: "/", icon: "overview", keywords: "dashboard national grid" },
   {
+    title: "My power",
+    href: "/residents",
+    icon: "home",
+    keywords: "home power cut address check area local residents",
+  },
+  { title: "Zimbabwe grid map", href: "/grid", icon: "map", keywords: "transmission lines region" },
+  {
     title: "National outlook",
     href: "/outlook",
     icon: "outlook",

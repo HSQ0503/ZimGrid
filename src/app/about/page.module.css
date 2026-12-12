@@ -1,6 +1,21 @@
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--gap);
+}
+.reports {
+  max-width: 660px;
+  font-size: 13px;
+}
+.reports a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.reports td,
+.reports th {
+  font-size: clamp(11px, 2.9vw, 13px);
+  padding: 5px 4px;
 }
 .page p {
   color: var(--subtle);

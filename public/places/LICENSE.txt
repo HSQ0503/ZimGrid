@@ -1,0 +1,20 @@
+ZimGrid Zimbabwe place index
+
+© OpenStreetMap contributors
+https://www.openstreetmap.org/copyright
+
+This place database is made available under the Open Data Commons
+Open Database License (ODbL) 1.0.
+https://opendatacommons.org/licenses/odbl/1-0/
+
+Download the full derived database at /places/zw.json on this site.
+
+Source extract by Geofabrik
+https://download.geofabrik.de/africa/zimbabwe.html
+
+OpenStreetMap data timestamp 2026-12-11T21:21:20Z
+
+This derivative database contains selected Zimbabwe place names and
+approximate coordinates, grouped road segments and nearby locality labels.
+The province outlines used in the derivation are administrative.
+This database contains no household, meter, feeder or outage status data.

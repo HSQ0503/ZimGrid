@@ -23,20 +23,29 @@ type Listing = { source: Agency; url: string; publishedAt: string; title: string
 function officialUrl(link: string, source: Agency, pdf = false) {
   const url = new URL(link, noticeFeeds[source]);
   const host = source === "zra" ? "zambezira.org" : "zetdc.co.zw";
-  check([host, "www." + host].includes(url.hostname) && /^https?:$/.test(url.protocol) &&
-    !url.port && !url.username && !url.password, "Untrusted notice URL");
+  check(
+    [host, "www." + host].includes(url.hostname) &&
+      /^https?:$/.test(url.protocol) &&
+      !url.port &&
+      !url.username &&
+      !url.password,
+    "Untrusted notice URL",
+  );
   url.protocol = "https:";
   url.hash = "";
   if (pdf) {
     const prefix = source === "zra" ? "/sites/default/files/" : "/wp-content/uploads/";
-    check(url.pathname.startsWith(prefix) && /\.pdf$/i.test(url.pathname) && !url.search,
-      "Unexpected notice document path");
+    check(
+      url.pathname.startsWith(prefix) && /\.pdf$/i.test(url.pathname) && !url.search,
+      "Unexpected notice document path",
+    );
   } else if (source === "zra") {
-    check(/^\/media-centre\/press-release\/[^/]+$/.test(url.pathname) && !url.search,
-      "Unexpected press release link");
+    check(
+      /^\/media-centre\/press-release\/[^/]+$/.test(url.pathname) && !url.search,
+      "Unexpected press release link",
+    );
   } else {
-    check(url.pathname === "/" && /^\?notices=[a-z0-9-]+$/i.test(url.search),
-      "Unexpected ZETDC notice link");
+    check(url.pathname === "/" && /^\?notices=[a-z0-9-]+$/i.test(url.search), "Unexpected ZETDC notice link");
   }
   return url.href;
 }
@@ -94,7 +103,8 @@ export function listings(source: Agency, html: string, now: number): Listing[] {
     const relevant = zra
       ? /communiqu|allocation|hydrolog|kariba|spillway/i.test(title)
       : /load[\s-]*shedding|maintenance|outage|interruption|supply|planned|fault|shutdown|public notice/i.test(
-          title + " " + $(row).find(".elementor-post__excerpt").text());
+          title + " " + $(row).find(".elementor-post__excerpt").text(),
+        );
     if (!relevant || ageDays < 0 || ageDays > 90) continue;
     const url = officialUrl(link.attr("href") ?? "", source);
     if (!items.some((item) => item.url === url)) items.push({ source, title, url, publishedAt });
@@ -102,7 +112,7 @@ export function listings(source: Agency, html: string, now: number): Listing[] {
   return items;
 }
 
-async function readNotice(listing: Listing, request: typeof fetch): Promise<NoticeInput> {
+export async function readNotice(listing: Listing, request: typeof fetch): Promise<NoticeInput> {
   const { source, url, title, publishedAt } = listing;
   const $ = load((await readPublic(url, request)).toString("utf8"));
   const body = $(source === "zra" ? "article .field-name-body" : ".entry-content");
@@ -110,7 +120,10 @@ async function readNotice(listing: Listing, request: typeof fetch): Promise<Noti
   const text = title + "\n" + body.text().trim().replace(/\s+/g, " ");
   check(body.length && text.length <= 16_000 && body.text().trim(), "Empty or oversized notice");
   const input: NoticeInput = { source, url, publishedAt, text };
-  const link = body.find("a[href]").toArray().map((element) => $(element).attr("href"))
+  const link = body
+    .find("a[href]")
+    .toArray()
+    .map((element) => $(element).attr("href"))
     .find((href) => href && /\.pdf$/i.test(href));
   if (!link) return input;
   const pdfUrl = officialUrl(link, source, true);
@@ -121,7 +134,8 @@ async function readNotice(listing: Listing, request: typeof fetch): Promise<Noti
     const pdf = await readPdf(source, pdfUrl, request);
     const hash = createHash("sha256").update(pdf).digest("hex");
     if (hash === "2dbef44a3f228d1ba32f2b63acf8b3a4fd20ee7fc43804da78b79dd761558a38") {
-      const excerpt = "5. Kariba Dam Water Allocation\n" +
+      const excerpt =
+        "5. Kariba Dam Water Allocation\n" +
         "2026 water allocation from 30 to 36 billion cubic metres (BCM)\n" +
         "COM NOTED the reduced 2027 allocation of 23 BCM";
       return { ...input, listingUrl: url, url: allocation.url, text: text + "\n" + excerpt };
@@ -131,24 +145,39 @@ async function readNotice(listing: Listing, request: typeof fetch): Promise<Noti
   return { ...input, pdfUrl };
 }
 
-export async function discoverNotices(request: typeof fetch = fetch, now = Date.now(), known = new Set<string>()) {
+export async function discoverNotices(
+  request: typeof fetch = fetch,
+  now = Date.now(),
+  known = new Set<string>(),
+  agencies: Agency[] = ["zra", "zetdc"],
+) {
   const inputs: NoticeInput[] = [];
-  const feeds = await Promise.allSettled((["zra", "zetdc"] as const).map(async (source) => {
-    const html = (await readPublic(noticeFeeds[source], request)).toString("utf8");
-    return listings(source, html, now)
-      .filter(item => !known.has(item.url + "|" + item.publishedAt)).slice(0, 3);
-  }));
+  const feeds = await Promise.allSettled(
+    agencies.map(async (source) => {
+      const html = (await readPublic(noticeFeeds[source], request)).toString("utf8");
+      return listings(source, html, now)
+        .filter((item) => !known.has(item.url + "|" + item.publishedAt))
+        .slice(0, 3);
+    }),
+  );
   const items = feeds.flatMap((feed) => {
     if (feed.status === "fulfilled") return feed.value;
     console.warn("Notice index unavailable", feed.reason instanceof Error ? feed.reason.message : "");
     return [];
   });
-  check(feeds.some((feed) => feed.status === "fulfilled"), "No notice feeds available");
+  check(
+    feeds.some((feed) => feed.status === "fulfilled"),
+    "No notice feeds available",
+  );
   const results = await Promise.allSettled(items.map((item) => readNotice(item, request)));
   for (const [i, result] of results.entries()) {
     if (result.status === "fulfilled") inputs.push(result.value);
-    else console.warn("Notice unavailable", items[i].source,
-      result.reason instanceof Error ? result.reason.message : "");
+    else
+      console.warn(
+        "Notice unavailable",
+        items[i].source,
+        result.reason instanceof Error ? result.reason.message : "",
+      );
   }
   check(!items.length || inputs.length, "No notice details available");
   return inputs;

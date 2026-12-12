@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import GridIcon from "./GridIcon";
+import Link from "next/link";
 import { usePageHash } from "./Navigation";
 import styles from "@/app/dashboard.module.css";
 
@@ -32,10 +33,15 @@ export default function GridSections() {
         <aside className={styles.info}>
           <GridIcon name="info" size={17} />
           <span>
-            National estimates can’t tell you if your home has power. Check published notices for affected
-            areas.
+            Looking for your home? Check power cut notices in your area or explore the{" "}
+            <Link href="/grid" prefetch={false}>
+              grid map
+            </Link>
+            .
           </span>
-          <a href="#notices">View notices</a>
+          <Link href="/residents" prefetch={false}>
+            Check my area
+          </Link>
           <button type="button" aria-label="Dismiss information" onClick={() => dismiss(true)}>
             <GridIcon name="close" size={15} />
           </button>

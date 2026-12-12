@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { collectGroup } from "@/server/collect";
 import { issueForecast } from "@/server/forecast";
 import { collectNotices, updateBriefing } from "@/server/editor";
+import { collectLocalNotices } from "@/server/checks";
 
 export const maxDuration = 120;
 
@@ -13,6 +14,10 @@ export async function GET(request: Request, { params }: { params: Promise<{ grou
     return new Response(null, { status: 401 });
   }
   const { group } = await params;
+  if (group === "local") {
+    const checks = await collectLocalNotices();
+    return Response.json(checks, { status: checks.some((result) => "failed" in result) ? 502 : 200 });
+  }
   if (group === "notices") {
     const result = await collectNotices();
     const briefing = result.saved ? await updateBriefing() : null;

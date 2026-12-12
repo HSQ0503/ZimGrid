@@ -29,7 +29,11 @@ const instruction = [
   "Use type other for irrelevant material.",
 ].join(" ");
 
-export function validateNotice(input: NoticeInput, value: unknown, excerpt: string | null = null): Notice | null {
+export function validateNotice(
+  input: NoticeInput,
+  value: unknown,
+  excerpt: string | null = null,
+): Notice | null {
   const result = schema.safeParse(value);
   if (!result.success) return null;
   const notice: Notice = result.data;
@@ -44,24 +48,58 @@ export function validateNotice(input: NoticeInput, value: unknown, excerpt: stri
     if (time !== null && (!timestamp.safeParse(time).success || !time.endsWith("+02:00"))) return null;
   }
   if (startsAt && endsAt && Date.parse(endsAt) <= Date.parse(startsAt)) return null;
-  if (areas.length > 100 || areas.some((area) => area.length > 100 || !area.trim() ||
-    !evidence.includes(area.toLowerCase()) || /[<>\n]/.test(area))) return null;
+  if (
+    areas.length > 100 ||
+    areas.some(
+      (area) =>
+        area.length > 100 || !area.trim() || !evidence.includes(area.toLowerCase()) || /[<>\n]/.test(area),
+    )
+  )
+    return null;
 
   if (notice.type === "water_allocation") {
-    if (input.source !== "zra" || startsAt || endsAt || areas.length ||
-        allocationBcm === null || allocationBcm <= 0 || allocationBcm > 100 ||
-        allocationYear === null || !Number.isInteger(allocationYear) ||
-        allocationYear < 1950 || allocationYear > 2100) return null;
-    const quantities = Array.from(evidence.matchAll(/(\d+(?:\.\d+)?)\s*(?:bcm|billion cubic met(?:re|er)s)/gi));
-    if (!quantities.some((match) => Number(match[1]) === allocationBcm) ||
-        !evidence.includes(String(allocationYear))) return null;
-    if (input.url === allocation.url &&
-      (allocationBcm !== allocation.bcm || allocationYear !== allocation.year)) return null;
+    if (
+      input.source !== "zra" ||
+      startsAt ||
+      endsAt ||
+      areas.length ||
+      allocationBcm === null ||
+      allocationBcm <= 0 ||
+      allocationBcm > 100 ||
+      allocationYear === null ||
+      !Number.isInteger(allocationYear) ||
+      allocationYear < 1950 ||
+      allocationYear > 2100
+    )
+      return null;
+    const quantities = Array.from(
+      evidence.matchAll(/(\d+(?:\.\d+)?)\s*(?:bcm|billion cubic met(?:re|er)s)/gi),
+    );
+    if (
+      !quantities.some((match) => Number(match[1]) === allocationBcm) ||
+      !evidence.includes(String(allocationYear))
+    )
+      return null;
+    if (
+      input.url === allocation.url &&
+      (allocationBcm !== allocation.bcm || allocationYear !== allocation.year)
+    )
+      return null;
   } else {
     if (allocationBcm !== null || allocationYear !== null) return null;
     if (notice.type === "other" || !areas.length || !startsAt || !endsAt) notice.needsReview = true;
     // Unconfirmed times or dates cannot become a public schedule.
-    if (input.source !== "zetdc" || !/load[\s-]*shedding|maintenance|interruption|outage|shutdown/.test(evidence)) {
+    if (
+      input.source !== "zetdc" ||
+      !/load[\s-]*shedding|maintenance|interruption|outage|shutdown/.test(evidence)
+    ) {
+      notice.needsReview = true;
+    }
+    if (
+      /\b(cancel\w*|defer\w*|postpon\w*|withdraw\w*|restored|reschedul\w*|suspend\w*|retract\w*)\b/.test(
+        evidence,
+      )
+    ) {
       notice.needsReview = true;
     }
     for (const time of [startsAt, endsAt]) {
@@ -79,8 +117,13 @@ export async function extractNotice(input: NoticeInput, request: typeof fetch = 
   const data = { source, text, publishedAt };
   if (input.pdfUrl) {
     const pdf = await readPdf(source, input.pdfUrl, request);
-    const result = await structured(extractionModel, documentExtraction,
-      instruction + " Copy the relevant lines of the PDF verbatim in documentExcerpt.", data, pdf);
+    const result = await structured(
+      extractionModel,
+      documentExtraction,
+      instruction + " Copy the relevant lines of the PDF verbatim in documentExcerpt.",
+      data,
+      pdf,
+    );
     return result && validateNotice(input, result.notice, result.documentExcerpt);
   }
   const result = await structured(extractionModel, schema, instruction, data);

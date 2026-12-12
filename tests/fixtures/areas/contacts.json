@@ -1,0 +1,29 @@
+{
+  "directory": {
+    "url": "https://www.zetdc.co.zw/?page_id=5742",
+    "collectedAt": "2026-12-12T21:55:38Z",
+    "section": "Strategic Business Units",
+    "districts": {
+      "Harare": ["Harare East", "Harare North", "Harare South", "Chitungwiza"],
+      "Northern": ["Chinhoyi", "Kadoma", "Bindura", "Marondera"],
+      "Southern": ["Gweru", "Kwekwe", "Zvishavane"],
+      "Eastern": ["Mutare", "Manicaland", "Masvingo"],
+      "Western": ["Bulawayo East", "Bulawayo West", "Hwange", "Gwanda"]
+    }
+  },
+  "offices": {
+    "Harare": { "url": "https://www.zetdc.co.zw/?page_id=7197", "city": "Harare", "collectedAt": "2026-12-12T21:55:14Z" },
+    "Northern": { "url": "https://www.zetdc.co.zw/?page_id=4783", "city": "Chinhoyi", "collectedAt": "2026-12-12T21:55:10Z" },
+    "Southern": { "url": "https://www.zetdc.co.zw/?page_id=4784", "city": "Gweru", "collectedAt": "2026-12-12T21:55:06Z" },
+    "Eastern": { "url": "https://www.zetdc.co.zw/?page_id=4781", "city": "Mutare", "collectedAt": "2026-12-12T21:55:08Z" },
+    "Western": { "url": "https://www.zetdc.co.zw/?page_id=4782", "city": "Bulawayo", "collectedAt": "2026-12-12T21:55:12Z" }
+  },
+  "national": {
+    "url": "https://www.zetdc.co.zw/?page_id=4487",
+    "collectedAt": "2026-12-12T21:55:16Z",
+    "phones": ["704", "08688003486", "08688003485"],
+    "email": "contactcentre@zetdc.co.zw",
+    "whatsappSource": "https://www.zesaholdings.co.zw/uploads/16bf5838-5ad3-489f-9a69-16d4ef69f175.pdf#page=5",
+    "whatsapp": "+263715519387"
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "source": "https://www.zetdc.co.zw/wp-content/uploads/2023/10/Customer-Complaint-or-Compliment-Handling-Procedure.pdf",
+  "collectedAt": "2026-12-12T21:54:19Z",
+  "sha256": "05340a9a80470f842c3dda86d29e918e03029616078d6d18390749a6eef113ff",
+  "publishedAt": null,
+  "location": "Annexure 1, pages 6–17. Selected service offices and places covered.",
+  "rows": [
+    ["Harare", "Greendale", "Harare", "Harare East", "Mabvuku", 6],
+    ["Harare", "Mount Pleasant", "Harare", "Harare East", "Borrowdale", 6],
+    ["Harare", "Hillside", "Harare", "Harare East", "CBD", 6],
+    ["Harare", "Avondale", "Harare", "Harare North", "Mabelreign", 7],
+    ["Harare", "Mbare", "Harare", "Harare South", "Southerton", 7],
+    ["Chitungwiza", null, "Harare", "Chitungwiza", "Makoni", 8],
+    ["Bulawayo", "Hillside", "Western", "Bulawayo East", "Bulawayo East Depot", 8],
+    ["Bulawayo", "Luveve", "Western", "Bulawayo West", "Entumbane", 9],
+    ["Hwange", null, "Western", "Hwange", "Hwange", 10],
+    ["Chipinge", null, "Eastern", "Manicaland", "Chipinge", 11],
+    ["Gutu", null, "Eastern", "Masvingo", "Gutu", 12],
+    ["Glendale", null, "Northern", "Bindura", "Concession", 12],
+    ["Nyabira", null, "Northern", "Kadoma", "Norton", 13],
+    ["Kariba", "Nyamhunga", "Northern", "Chinhoyi", "Kariba", 14],
+    ["Goromonzi", null, "Northern", "Marondera", "Juru", 15],
+    ["Gweru", "Mkoba", "Southern", "Gweru", "Gweru Urban", 16],
+    ["Kwekwe", "Mbizo", "Southern", "Kwekwe", "Kwekwe Urban & Environs", 17]
+  ]
+}

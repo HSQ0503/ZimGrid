@@ -1,6 +1,7 @@
 import { outlook, scoreSupply, type Forecast, type Score } from "@/model";
 import { generation } from "./grid";
 import { db, latest } from "./store";
+import { cases } from "@/model/resident";
 
 export type Comparison = {
   issued_at: string;
@@ -33,6 +34,7 @@ export async function issueForecast(snapshot: number | null) {
       : null;
   const previous = await recentForecasts();
   const forecast = outlook(issuedAt, input);
+  forecast.inputs.demandCases = cases;
   await db("forecasts", { issued_at: issuedAt, forecast });
   const comparisons: Comparison[] = [];
   if (input) {
