@@ -26,7 +26,10 @@ export async function db<T>(path: string, payload?: unknown): Promise<T> {
     signal: AbortSignal.timeout(12000),
   });
   if (!response.ok) {
-    const code = await response.json().then((data) => data.code).catch(() => null);
+    const code = await response
+      .json()
+      .then((data) => data.code)
+      .catch(() => null);
     throw new Error(`Database ${path.split("?")[0]} failed: ${response.status} ${code ?? ""}`);
   }
   const data = await response.text();

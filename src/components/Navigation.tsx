@@ -14,8 +14,14 @@ const items = [
 
 export default function Navigation() {
   const current = usePathname();
-  return <nav aria-label="Main">{items.map(({href,label,Icon}) =>
-    <Link prefetch={false} key={href} href={href} aria-current={current === href ? "page" : undefined}>
-      <Icon size={16} aria-hidden />{label}
-    </Link>)}</nav>;
+  return (
+    <nav aria-label="Main">
+      {items.map(({ href, label, Icon }) => (
+        <Link prefetch={false} key={href} href={href} aria-current={current === href ? "page" : undefined}>
+          <Icon size={16} aria-hidden />
+          {label}
+        </Link>
+      ))}
+    </nav>
+  );
 }

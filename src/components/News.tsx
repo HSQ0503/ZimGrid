@@ -4,26 +4,75 @@ import { age, day, stamp } from "@/lib/time";
 import { type Article, publishable, articleAge, type Briefing } from "@/server/news";
 import styles from "./News.module.css";
 
-export default function News({items,brief}:{items:Article[]|null;brief:Briefing|null}) {
-  const published = publishable(items??[],new Date().toISOString()).slice(0,4);
-  return <>
-    {brief && <section className={"panel "+styles.brief} aria-labelledby="brief">
-      <div className="between"><h2 id="brief"><Sparkles size={18} className="mint"/> Daily briefing</h2><span className={styles.tag}>AI summary</span></div>
-      <p>{brief.summary}</p>
-      <div className="between sub"><span title={stamp(brief.issued_at)}>Generated {age(brief.issued_at)}</span>
-        <span><Link prefetch={false} href="/outlook">Estimates</Link> · <Link prefetch={false} href="/kariba">Lake data</Link></span></div>
-    </section>}
-    <section className={"panel "+styles.notices}>
-      <h2><Bell size={18} className="blue"/> Public notices</h2>
-      {!published.length && <p className="sub">{items?"No verified notices to display. Local interruptions may still occur.":"Notice data unavailable."}</p>}
-      {published.map(({id,source_url,notice:n,collected_at})=><article key={id}>
-        <h3>{n.type==="water_allocation" ? "Kariba water allocation" : n.type==="maintenance" ? "Planned maintenance" : "Load shedding"}</h3>
-        {n.type==="water_allocation" ?
-          <p>Zambia and Zimbabwe share an allocation of {n.allocationBcm} billion m³ for {n.allocationYear}.</p> :
-          <p>{n.areas.join(", ")}{n.startsAt && n.endsAt && " · "+stamp(n.startsAt)+" to "+stamp(n.endsAt)}</p>}
-        <p className="sub">AI summary · <a href={source_url}>{n.source.toUpperCase()} ↗</a> · {n.publishedAt ? day(n.publishedAt) : "Date unknown"} · {articleAge({id,source_url,notice:n,collected_at})}</p>
-      </article>)}
-      <a className={styles.link} href="https://www.zetdc.co.zw/?page_id=4768">Check ZETDC notices ↗</a>
-    </section>
-  </>;
+export default function News({ items, brief }: { items: Article[] | null; brief: Briefing | null }) {
+  const published = publishable(items ?? [], new Date().toISOString()).slice(0, 4);
+  return (
+    <>
+      {brief && (
+        <section className={"panel " + styles.brief} aria-labelledby="brief">
+          <div className="between">
+            <h2 id="brief">
+              <Sparkles size={18} className="mint" /> Daily briefing
+            </h2>
+            <span className={styles.tag}>AI summary</span>
+          </div>
+          <p>{brief.summary}</p>
+          <div className="between sub">
+            <span title={stamp(brief.issued_at)}>Generated {age(brief.issued_at)}</span>
+            <span>
+              <Link prefetch={false} href="/outlook">
+                Estimates
+              </Link>{" "}
+              ·{" "}
+              <Link prefetch={false} href="/kariba">
+                Lake data
+              </Link>
+            </span>
+          </div>
+        </section>
+      )}
+      <section className={"panel " + styles.notices}>
+        <h2>
+          <Bell size={18} className="blue" /> Public notices
+        </h2>
+        {!published.length && (
+          <p className="sub">
+            {items
+              ? "No verified notices to display. Local interruptions may still occur."
+              : "Notice data unavailable."}
+          </p>
+        )}
+        {published.map(({ id, source_url, notice: n, collected_at }) => (
+          <article key={id}>
+            <h3>
+              {n.type === "water_allocation"
+                ? "Kariba water allocation"
+                : n.type === "maintenance"
+                  ? "Planned maintenance"
+                  : "Load shedding"}
+            </h3>
+            {n.type === "water_allocation" ? (
+              <p>
+                Zambia and Zimbabwe share an allocation of {n.allocationBcm} billion m³ for {n.allocationYear}
+                .
+              </p>
+            ) : (
+              <p>
+                {n.areas.join(", ")}
+                {n.startsAt && n.endsAt && " · " + stamp(n.startsAt) + " to " + stamp(n.endsAt)}
+              </p>
+            )}
+            <p className="sub">
+              AI summary · <a href={source_url}>{n.source.toUpperCase()} ↗</a> ·{" "}
+              {n.publishedAt ? day(n.publishedAt) : "Date unknown"} ·{" "}
+              {articleAge({ id, source_url, notice: n, collected_at })}
+            </p>
+          </article>
+        ))}
+        <a className={styles.link} href="https://www.zetdc.co.zw/?page_id=4768">
+          Check ZETDC notices ↗
+        </a>
+      </section>
+    </>
+  );
 }

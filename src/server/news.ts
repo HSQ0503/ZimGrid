@@ -6,20 +6,28 @@ import { latest, db, type Row } from "./store";
 import { recentForecasts } from "./forecast";
 
 export type Article = {
-  id:string;
-  source_url:string;
-  collected_at:string;
-  notice: Notice & {source:string; listingUrl:string; publishedAt:string|null; model:string};
+  id: string;
+  source_url: string;
+  collected_at: string;
+  notice: Notice & { source: string; listingUrl: string; publishedAt: string | null; model: string };
 };
-export type Briefing = {id:string; issued_at:string; summary:string};
+export type Briefing = { id: string; issued_at: string; summary: string };
 export const digest = (input: unknown) => createHash("sha256").update(JSON.stringify(input)).digest("hex");
 
-export function noticeRow(input:NoticeInput, notice:Notice, model:string, collectedAt:string) {
+export function noticeRow(input: NoticeInput, notice: Notice, model: string, collectedAt: string) {
   return {
-    id:digest([input.url,input.publishedAt,input.text]),
-    source_url:input.url, raw_text:input.text, collected_at:collectedAt,
-    notice:{...notice,source:input.source,publishedAt:input.publishedAt,listingUrl:input.listingUrl??input.url,
-      document:input.pdfUrl??null,model},
+    id: digest([input.url, input.publishedAt, input.text]),
+    source_url: input.url,
+    raw_text: input.text,
+    collected_at: collectedAt,
+    notice: {
+      ...notice,
+      source: input.source,
+      publishedAt: input.publishedAt,
+      listingUrl: input.listingUrl ?? input.url,
+      document: input.pdfUrl ?? null,
+      model,
+    },
   };
 }
 
@@ -27,45 +35,85 @@ export async function articles() {
   return db<Article[]>("notices?select=id,source_url,collected_at,notice&order=collected_at.desc&limit=300");
 }
 
-export function publishable(records:Article[], at:string) {
-  return records.filter(({notice:n})=>!n.needsReview && n.type!=="other" &&
-    (!n.endsAt || Date.parse(n.endsAt)>Date.parse(at)));
+export function publishable(records: Article[], at: string) {
+  return records.filter(
+    ({ notice: n }) =>
+      !n.needsReview && n.type !== "other" && (!n.endsAt || Date.parse(n.endsAt) > Date.parse(at)),
+  );
 }
 
-export function briefingContext(rows:Row[],history:Awaited<ReturnType<typeof lakeHistory>>,
-  notices:Article[], forecast:Awaited<ReturnType<typeof recentForecasts>>[number] | undefined, asOf:string) {
-  const zpc = generation(rows,"zpc");
+export function briefingContext(
+  rows: Row[],
+  history: Awaited<ReturnType<typeof lakeHistory>>,
+  notices: Article[],
+  forecast: Awaited<ReturnType<typeof recentForecasts>>[number] | undefined,
+  asOf: string,
+) {
+  const zpc = generation(rows, "zpc");
   const current = history.at(-1);
-  const weekAgo = current && history.find(r=>Date.parse(current.date)-Date.parse(r.date)===7*86400000);
-  const active = publishable(notices,asOf).filter(({notice:n})=>
-    n.startsAt && n.endsAt && Date.parse(n.startsAt)<=Date.parse(asOf));
-  const peak = forecast?.hours.reduce((a,b)=>a.demandMw>b.demandMw?a:b);
-  const generationInput = zpc && !olderThan(zpc.row.collected_at,2) ? {
-    source:"ZPC",domesticMw:zpc.mw,observationTime:"unknown",collectedAt:zpc.row.collected_at,
-  } : null;
-  const lake = current && current.storage!==null ? {
-    levelM:current.level,storagePct:current.storage,observedOn:current.date,
-    change7DaysM:weekAgo ? Number((current.level-weekAgo.level).toFixed(2)) : null,
-  } : null;
-  const demand = forecast && peak && !olderThan(forecast.issuedAt,2) ? {
-    estimatedPeakMw:peak.demandMw,referenceMonth:forecast.inputs.period,
-    estimatedGapAtPeakBeforeImportsMw:peak.supplyMw===generationInput?.domesticMw ? peak.shortfallMw : null,
-  } : null;
+  const weekAgo =
+    current && history.find((r) => Date.parse(current.date) - Date.parse(r.date) === 7 * 86400000);
+  const active = publishable(notices, asOf).filter(
+    ({ notice: n }) => n.startsAt && n.endsAt && Date.parse(n.startsAt) <= Date.parse(asOf),
+  );
+  const peak = forecast?.hours.reduce((a, b) => (a.demandMw > b.demandMw ? a : b));
+  const generationInput =
+    zpc && !olderThan(zpc.row.collected_at, 2)
+      ? {
+          source: "ZPC",
+          domesticMw: zpc.mw,
+          observationTime: "unknown",
+          collectedAt: zpc.row.collected_at,
+        }
+      : null;
+  const lake =
+    current && current.storage !== null
+      ? {
+          levelM: current.level,
+          storagePct: current.storage,
+          observedOn: current.date,
+          change7DaysM: weekAgo ? Number((current.level - weekAgo.level).toFixed(2)) : null,
+        }
+      : null;
+  const demand =
+    forecast && peak && !olderThan(forecast.issuedAt, 2)
+      ? {
+          estimatedPeakMw: peak.demandMw,
+          referenceMonth: forecast.inputs.period,
+          estimatedGapAtPeakBeforeImportsMw:
+            peak.supplyMw === generationInput?.domesticMw ? peak.shortfallMw : null,
+        }
+      : null;
   // Page fetches alone should never incur model charges. Reuse a daily briefing
   // until a material input changes, keeping its original fetch time visible.
-  const id = digest(["brief-v2",catDate(asOf),generationInput?.domesticMw,lake,demand,active.map(n=>n.id).sort()]);
-  return {id, inputs:{asOf,generation:generationInput,lake,demand,activeNotices:active.map(n=>n.notice)}};
+  const id = digest([
+    "brief-v2",
+    catDate(asOf),
+    generationInput?.domesticMw,
+    lake,
+    demand,
+    active.map((n) => n.id).sort(),
+  ]);
+  return {
+    id,
+    inputs: { asOf, generation: generationInput, lake, demand, activeNotices: active.map((n) => n.notice) },
+  };
 }
 
-export async function storedBriefing(id:string) {
-  const saved = await db<Briefing[]>("briefings?select=id,issued_at,summary&id=eq."+id);
+export async function storedBriefing(id: string) {
+  const saved = await db<Briefing[]>("briefings?select=id,issued_at,summary&id=eq." + id);
   return saved[0];
 }
 
 export async function currentContext() {
-  const [rows,history,notices,forecasts] = await Promise.all([latest(),lakeHistory(),articles(),recentForecasts(1)]);
-  return briefingContext(rows,history,notices,forecasts[0],new Date().toISOString());
+  const [rows, history, notices, forecasts] = await Promise.all([
+    latest(),
+    lakeHistory(),
+    articles(),
+    recentForecasts(1),
+  ]);
+  return briefingContext(rows, history, notices, forecasts[0], new Date().toISOString());
 }
 
-export const articleAge = (item:Article) =>
-  item.notice.publishedAt ? "Published "+age(item.notice.publishedAt) : "Fetched "+age(item.collected_at);
+export const articleAge = (item: Article) =>
+  item.notice.publishedAt ? "Published " + age(item.notice.publishedAt) : "Fetched " + age(item.collected_at);
