@@ -1,69 +1,111 @@
-import Image from "next/image";
+import Link from "next/link";
+import { io } from "next/cache";
+import { Suspense } from "react";
+import { ArrowUpRight, ArrowDownRight, SunMedium, CloudSun, Moon, Waves, Zap, Info, Factory, Wind, Droplets, Activity, CalendarDays } from "lucide-react";
+import LakePlot, { recentSeries } from "@/components/LakePlot";
+import { latest, type Row } from "@/server/store";
+import { freshness, generation, lakeHistory, optional } from "@/server/grid";
+import { age, day, fmt, stamp } from "@/lib/time";
+
+type Generation = ReturnType<typeof generation>;
+const stations = [
+  { name:"Kariba", label:"Kariba South", icon:Waves, color:"var(--blue)" },
+  { name:"Hwange", label:"Hwange 1–6", icon:Factory, color:"var(--mint)" },
+  { name:"Hwange 7&8", label:"Hwange 7 & 8", icon:Factory, color:"#f8c177" },
+  { name:"IPPs", label:"Independent producers", icon:Wind, color:"#b39bff" },
+];
+
+function Output({grid}:{grid:Generation}) {
+  return <section className="panel output">
+    <h2><Zap size={20} className="mint"/> Domestic generation</h2>
+    {grid ? <>
+      <p className="big">{fmt(grid.mw)} <span>MW</span></p>
+      <p className="sub">ZPC · <strong className="amber">Undated</strong></p>
+      <p className="sub" title={stamp(grid.row.collected_at)}>Fetched {age(grid.row.collected_at)}</p>
+      <div className="mix">
+        {grid.mw>0 && <div className="segments">{stations.map(({name,color}) =>
+          grid.output[name]>0 && <span key={name} style={{background:color,flex:grid.output[name]}}/>)}</div>}
+        <div className="legend">{stations.map(({name,label,color}) => <span key={name}>
+          <i style={{background:color}}/>{name==="IPPs" ? "IPPs" : label} <b>{grid.mw ? Math.round(100*grid.output[name]/grid.mw)+"%" : "—"}</b>
+        </span>)}</div>
+      </div>
+    </> : <p className="empty">No ZPC data available.</p>}
+  </section>;
+}
+
+function Reservoir({history, lake}:{history:Awaited<ReturnType<typeof lakeHistory>>;lake?:Row}) {
+  const series = recentSeries(history);
+  const change = series.length > 1 ? series.at(-1)!.level - series[0].level : null;
+  return <Link prefetch={false} href="/kariba" className="panel water-card">
+    <div className="between"><h2><Waves size={21} className="blue"/> Lake Kariba</h2><ArrowUpRight size={21}/></div>
+    {lake ? <>
+      <div className="between level"><p className="big">{Number(lake.metrics.elevationM).toFixed(2)} <span>m</span></p>
+        {change !== null && <span className="delta">{change<0 ? <ArrowDownRight size={16}/> : change>0 ? <ArrowUpRight size={16}/> : null}{Math.abs(change).toFixed(2)} m</span>}</div>
+      <p className="sub">ZRA · {freshness(lake)}</p>
+      <LakePlot series={series}/>
+      <div className="between storage"><span>Usable storage</span><b className="blue">{lake.metrics.storagePct}%</b></div>
+    </> : <p className="empty">No lake reading available.</p>}
+  </Link>;
+}
+
+function Stations({grid,other}:{grid:Generation;other:Generation}) {
+  const differences = ["Kariba","Hwange","IPPs"].map(name=>{
+    const zpc = grid && grid.output[name] + (name==="Hwange" ? grid.output["Hwange 7&8"] : 0);
+    const zesa = other && other.output[name];
+    return {name,zpc,zesa,diff:zpc!==null && zesa!==null ? zpc-zesa : null};
+  });
+  const largest = differences.reduce((a,b)=>Math.abs(a.diff??0)>Math.abs(b.diff??0)?a:b);
+  return <section className="panel stations">
+    <div className="between"><h2><Activity size={19} className="mint"/> Generation by station</h2><span className="unit">MW</span></div>
+    <div className="table-wrap">
+      <table><caption className="sr-only">Reported domestic generation in megawatts</caption>
+        <thead><tr><th>Power station</th><th>ZPC</th><th>ZESA</th></tr></thead>
+        <tbody>{stations.map(({name,icon:Icon,label,color}) =>
+          <tr key={name}><th scope="row"><span className="station"><Icon size={17} style={{color}}/>{label}</span></th>
+            <td>{grid ? fmt(grid.output[name]) : "—"}</td>
+            {name!=="Hwange 7&8" && <td rowSpan={name==="Hwange"?2:1}>{other ? fmt(other.output[name]) : "—"}
+              {name==="Hwange" && other && <small>combined</small>}</td>}</tr>)}</tbody>
+        <tfoot><tr><th>Total reported</th><td>{grid ? fmt(grid.mw) : "—"}</td><td>{other ? fmt(other.mw) : "—"}</td></tr></tfoot>
+      </table>
+    </div>
+    <div className="sources sub">
+      {[grid,other].map((g,i) => <div key={i}>{g ? <><a href={g.row.url}>{g.row.source_id.toUpperCase()} ↗</a> · {freshness(g.row)}</> : (i===0?"ZPC":"ZESA")+" · No data"}</div>)}
+    </div>
+    {!!largest.diff && <aside className="warning"><Info size={18}/><p><strong>Sources disagree by {fmt(Math.abs(largest.diff))} MW at {largest.name}.</strong> The reports cover different or unknown times. Their difference does not establish a change in supply.</p></aside>}
+  </section>;
+}
+
+function Conditions({rows}:{rows:Row[]}) {
+  const flow = rows.find(r=>r.entity==="Victoria Falls"), discharge = rows.find(r=>r.kind==="discharge");
+  return <section className="panel conditions"><h2><Droplets size={19} className="blue"/> Water flows</h2>
+    {[[flow,"Victoria Falls inflow","flowM3s"],[discharge,"Turbine discharge","turbineM3s"],[discharge,"Spillage","spillageM3s"]].map(tuple=>{
+      const [row,label,key] = tuple as [Row | undefined,string,string];
+      return <div key={label} className="flow"><div className="between"><span>{label}</span><b>{row ? fmt(Number(row.metrics[key]))+" m³/s" : "No data"}</b></div>
+        {row && <p className="sub"><a href={row.url}>ZRA ↗</a> · {freshness(row)}</p>}</div>;
+    })}
+    <p className="sub">Victoria Falls is an upstream gauge. Discharge and spillage cover both Zambia and Zimbabwe.</p>
+  </section>;
+}
+
+async function Dashboard() {
+  await io();
+  const [data, history] = await Promise.all([optional(latest()), optional(lakeHistory())]);
+  const rows = data ?? [], grid = generation(rows,"zpc"), other = generation(rows,"zesa");
+  const weather = rows.find(r=>r.kind==="weather");
+  const WeatherIcon = weather?.metrics.radiationWm2===0 ? Moon : Number(weather?.metrics.cloudPct)>30 ? CloudSun : SunMedium;
+  return <>
+    <div className="title-row"><div><h1>National grid</h1>
+      <p className="dateline"><CalendarDays size={15}/>{day(new Date().toISOString())} · Central Africa Time</p></div>
+      {weather?.observed_at && <a className="weather" href={weather.url}><WeatherIcon size={23}/><span>Harare <b>{weather.metrics.temperatureC}°C</b><small>Open-Meteo estimate · {age(weather.observed_at)}</small></span></a>}
+    </div>
+    {!data && <p role="alert" className="warning">The data service is unavailable. Please try again shortly.</p>}
+    <div className="dashboard">
+      <Output grid={grid}/><Reservoir lake={rows.find(r=>r.kind==="lake")} history={history??[]}/>
+      <Stations grid={grid} other={other}/><div className="stack"><Conditions rows={rows}/></div>
+    </div>
+  </>;
+}
 
 export default function Home() {
-  return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
-    </div>
-  );
+  return <Suspense fallback={<p className="empty">Checking the latest readings…</p>}><Dashboard/></Suspense>;
 }
