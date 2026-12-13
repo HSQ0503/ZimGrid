@@ -7,8 +7,10 @@ import { recentForecasts, type Comparison } from "@/server/forecast";
 import { age, stamp, fmt, olderThan } from "@/lib/time";
 import Curve from "./Curve";
 import styles from "./outlook.module.css";
+import { pageMetadata } from "@/lib/site";
+import PageSchema from "@/components/PageSchema";
 
-export const metadata = { title: "National outlook" };
+export const metadata = pageMetadata("/outlook");
 
 async function Outlook() {
   await io();
@@ -126,7 +128,8 @@ async function Outlook() {
 export default function OutlookPage() {
   return (
     <div className={styles.page}>
-      <h1>National outlook</h1>
+      <PageSchema path="/outlook" />
+      <h1>Zimbabwe’s 24-hour electricity outlook</h1>
       <Suspense fallback={<p className="empty">Loading the forecast log…</p>}>
         <Outlook />
       </Suspense>

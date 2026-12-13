@@ -9,8 +9,10 @@ import { latest } from "@/server/store";
 import Scenarios from "@/components/scenario/Scenarios";
 import { allocation } from "@/model/references";
 import styles from "./page.module.css";
+import { pageMetadata } from "@/lib/site";
+import PageSchema from "@/components/PageSchema";
 
-export const metadata = { title: "Lake Kariba" };
+export const metadata = pageMetadata("/kariba");
 const zra = "https://zambezira.org/hydrology/lake-levels";
 
 function History({ series }: { series: Sample[] }) {
@@ -256,7 +258,8 @@ async function Lake() {
 export default function KaribaPage() {
   return (
     <div className={styles.page}>
-      <h1>Lake Kariba</h1>
+      <PageSchema path="/kariba" />
+      <h1>Lake Kariba water levels</h1>
       <Suspense fallback={<p className="empty">Loading lake observations…</p>}>
         <Lake />
       </Suspense>

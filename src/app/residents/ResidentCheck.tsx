@@ -278,8 +278,8 @@ export default function ResidentCheck({
             <div ref={lookup}>
               <h1>Will I have power?</h1>
               <p className={styles.intro}>
-                Check for planned power cuts near you and see when Zimbabwe’s electricity supply could be
-                stretched.
+                Check ZETDC maintenance and load shedding notices for your area and see when Zimbabwe’s
+                electricity supply could be stretched.
               </p>
               <AddressPicker choose={select} />
               <p className={styles.placeCredit}>

@@ -13,6 +13,10 @@ import { freshness, generation, lakeHistory, optional } from "@/server/grid";
 import { age, day, fmt, stamp, olderThan } from "@/lib/time";
 import type { Forecast } from "@/model";
 import styles from "./dashboard.module.css";
+import { pageMetadata } from "@/lib/site";
+import PageSchema from "@/components/PageSchema";
+
+export const metadata = pageMetadata("/");
 
 type Generation = ReturnType<typeof generation>;
 type History = Awaited<ReturnType<typeof lakeHistory>>;
@@ -53,7 +57,7 @@ function Header({ weather, forecast }: { weather?: Row; forecast?: Forecast }) {
   return (
     <>
       <div className={styles.heading} id="overview">
-        <h1>Grid overview</h1>
+        <h1>Zimbabwe’s electricity grid</h1>
         <div className={styles.meta}>
           <span>{day(new Date().toISOString())} · CAT</span>
           {weather?.observed_at ? (
@@ -290,8 +294,11 @@ async function Dashboard() {
 }
 export default function Home() {
   return (
-    <Suspense fallback={<p className="empty">Checking the latest readings…</p>}>
-      <Dashboard />
-    </Suspense>
+    <>
+      <PageSchema path="/" />
+      <Suspense fallback={<p className="empty">Checking the latest readings…</p>}>
+        <Dashboard />
+      </Suspense>
+    </>
   );
 }

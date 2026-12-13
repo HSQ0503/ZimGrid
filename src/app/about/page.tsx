@@ -11,11 +11,10 @@ import { zesaBoard } from "@/lib/board-url";
 import { utilityLinks } from "@/service-areas";
 import Link from "next/link";
 import styles from "./page.module.css";
+import { pageMetadata } from "@/lib/site";
+import PageSchema from "@/components/PageSchema";
 
-export const metadata = {
-  title: "About the data",
-  description: "How ZimGrid collects, dates and compares electricity and reservoir data in Zimbabwe.",
-};
+export const metadata = pageMetadata("/about");
 
 const registry = [
   [
@@ -119,7 +118,8 @@ async function Registry() {
 export default function About() {
   return (
     <div className={styles.page}>
-      <h1>About the data</h1>
+      <PageSchema path="/about" />
+      <h1>Electricity data sources and methods</h1>
       <p className={styles.lead}>
         ZimGrid tracks Zimbabwe’s electricity supply using public reports. We can show what the sources say
         and when we checked them. We can’t tell you when power will go out or return in your neighbourhood.

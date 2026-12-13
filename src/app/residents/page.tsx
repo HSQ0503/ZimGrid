@@ -5,12 +5,10 @@ import { localBoards, publishable } from "@/server/news";
 import { recentForecasts } from "@/server/forecast";
 import { scenarioReport, type AreaNotice } from "@/model/resident";
 import ResidentCheck from "./ResidentCheck";
+import { pageMetadata } from "@/lib/site";
+import PageSchema from "@/components/PageSchema";
 
-export const metadata = {
-  title: "My power · Check for planned cuts",
-  description:
-    "Search a Zimbabwean address or suburb on your device. See if a planned power cut is listed and when national supply may be stretched.",
-};
+export const metadata = pageMetadata("/residents");
 
 async function CurrentCheck() {
   await io();
@@ -39,17 +37,17 @@ async function CurrentCheck() {
 
 export default function Residents() {
   return (
-    <Suspense
-      fallback={
-        <div className="wrap">
-          <h1>Will I have power?</h1>
-          <p className="empty" role="status">
+    <>
+      <PageSchema path="/residents" />
+      <Suspense
+        fallback={
+          <p className="empty wrap" role="status">
             Checking the latest notices…
           </p>
-        </div>
-      }
-    >
-      <CurrentCheck />
-    </Suspense>
+        }
+      >
+        <CurrentCheck />
+      </Suspense>
+    </>
   );
 }

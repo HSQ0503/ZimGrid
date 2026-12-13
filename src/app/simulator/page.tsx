@@ -6,12 +6,10 @@ import { age, stamp } from "@/lib/time";
 import { sapp } from "@/model";
 import { generation, optional } from "@/server/grid";
 import { latest } from "@/server/store";
+import { pageMetadata } from "@/lib/site";
+import PageSchema from "@/components/PageSchema";
 
-export const metadata = {
-  title: "Grid simulator",
-  description:
-    "Adjust generation, imports and estimated demand to explore Zimbabwe’s national electricity balance.",
-};
+export const metadata = pageMetadata("/simulator");
 
 async function Calculator() {
   await io();
@@ -81,7 +79,8 @@ async function Calculator() {
 export default function SimulatorPage() {
   return (
     <section className={styles.page}>
-      <h1>Grid simulator</h1>
+      <PageSchema path="/simulator" />
+      <h1>Electricity grid simulator</h1>
       <p className={styles.intro}>
         Adjust generation, imports and demand to estimate Zimbabwe’s power shortfall or surplus.
       </p>

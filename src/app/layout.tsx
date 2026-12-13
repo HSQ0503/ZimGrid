@@ -7,15 +7,14 @@ import GridSearch from "@/components/GridSearch";
 import GridIcon from "@/components/GridIcon";
 import { articles, publishable } from "@/server/news";
 import { optional } from "@/server/grid";
+import { origin, siteName } from "@/lib/site";
 import "@fontsource-variable/inter";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://zimgrid.vercel.app"),
-  twitter: { card: "summary_large_image" },
-  title: { default: "ZimGrid · Zimbabwe electricity dashboard", template: "%s · ZimGrid" },
-  description:
-    "See Zimbabwe’s reported power generation, Lake Kariba water levels and experimental national electricity outlook. Check dates and compare official sources.",
+  metadataBase: new URL(origin),
+  applicationName: siteName,
+  title: siteName,
 };
 
 async function Search() {

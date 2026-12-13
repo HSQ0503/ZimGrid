@@ -1,6 +1,6 @@
 # Resident power checks
 
-[My power](https://zimgrid.vercel.app/residents) answers two separate questions. A local result reports an announcement. A national result describes a possible shortage. Neither is a meter reading.
+[My power](https://www.zimgrid.app/residents) answers two separate questions. A local result reports an announcement. A national result describes a possible shortage. Neither is a meter reading.
 
 ## How local checks work
 
