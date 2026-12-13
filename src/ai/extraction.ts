@@ -1,7 +1,7 @@
 import { z } from "zod/v4";
 import { allocation } from "../model/references";
 import { extractionModel, structured } from "./claude";
-import { readPdf, type NoticeInput } from "./discovery";
+import { interruptionWords, readPdf, type NoticeInput } from "./discovery";
 
 const schema = z.strictObject({
   type: z.enum(["maintenance", "load_shedding", "water_allocation", "other"]),
@@ -89,10 +89,7 @@ export function validateNotice(
     if (allocationBcm !== null || allocationYear !== null) return null;
     if (notice.type === "other" || !areas.length || !startsAt || !endsAt) notice.needsReview = true;
     // Unconfirmed times or dates cannot become a public schedule.
-    if (
-      input.source !== "zetdc" ||
-      !/load[\s-]*shedding|maintenance|interruption|outage|shutdown/.test(evidence)
-    ) {
+    if (input.source !== "zetdc" || !interruptionWords.test(evidence)) {
       notice.needsReview = true;
     }
     if (

@@ -8,6 +8,10 @@ export const noticeFeeds = {
   zetdc: "https://www.zetdc.co.zw/?page_id=4768",
 } as const;
 
+// Use the same operational vocabulary when screening titles and validating extracted text.
+export const interruptionWords =
+  /\b(?:load[\s-]*shedding|maintenance|interruptions?|outages?|shut[\s-]*downs?|black[\s-]*outs?|power[\s-]*(?:cuts?|disruptions?|failures?)|loss of (?:power|electricity)|electricity disruptions?)\b/i;
+
 type Agency = keyof typeof noticeFeeds;
 export type NoticeInput = {
   source: Agency;
@@ -100,11 +104,10 @@ export function listings(source: Agency, html: string, now: number): Listing[] {
       : postDate($(row).find(".elementor-post-date").text().trim());
     check(publishedAt && Number.isFinite(Date.parse(publishedAt)) && title, "Incomplete notice listing");
     const ageDays = (now - Date.parse(publishedAt)) / 86_400_000;
+    const text = title + " " + $(row).find(".elementor-post__excerpt").text();
     const relevant = zra
       ? /communiqu|allocation|hydrolog|kariba|spillway/i.test(title)
-      : /load[\s-]*shedding|maintenance|outage|interruption|supply|planned|fault|shutdown|public notice/i.test(
-          title + " " + $(row).find(".elementor-post__excerpt").text(),
-        );
+      : interruptionWords.test(text) || /supply|planned|fault|public notice/i.test(text);
     if (!relevant || ageDays < 0 || ageDays > 90) continue;
     const url = officialUrl(link.attr("href") ?? "", source);
     if (!items.some((item) => item.url === url)) items.push({ source, title, url, publishedAt });

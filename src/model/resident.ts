@@ -1,4 +1,5 @@
 import type { Place } from "@/places";
+import { serviceArea } from "@/service-areas";
 import type { Forecast } from "./outlook";
 import { sapp } from "./references";
 
@@ -144,7 +145,23 @@ function match(place: SelectedArea, areas: string[]) {
         related = true;
       else return "named";
     }
-    if (contexts.includes(text) || (" " + text + " ").includes(" " + name + " ")) related = true;
+    // A locality in the utility's directory is a lead for a city search, never citywide evidence.
+    const citySearch = place.kind === "city" || place.kind === "town";
+    const widerArea = contexts.some(
+      (t) =>
+        text === t ||
+        text === t + " suburbs" ||
+        text === t + " district" ||
+        text === "parts of " + t ||
+        text === "city of " + t ||
+        text === t + " province",
+    );
+    if (
+      widerArea ||
+      (" " + text + " ").includes(" " + name + " ") ||
+      (citySearch && serviceArea(place.name, area)?.locality)
+    )
+      related = true;
   }
   return related ? "possible" : "none";
 }
@@ -174,5 +191,5 @@ export function assessLocation(place: SelectedArea, feed: Feed | null, now: numb
         : possible.length
           ? "possible"
           : "clear-list";
-  return { status, named, possible, incomplete };
+  return { status, named, possible, incomplete, noticesInWindow: notices.length };
 }

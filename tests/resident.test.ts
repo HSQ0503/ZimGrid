@@ -105,6 +105,71 @@ test("only fresh, complete successful notice checks can return a negative match"
   );
 });
 
+test("a suburb-only alert is relevant to a search for its city, without extending the outage to that city", () => {
+  const index = preparePlaces(JSON.parse(readFileSync("public/places/zw.json", "utf8")));
+  const [bulawayo] = findPlaces(index, "Bulawayo");
+  const [hwange] = findPlaces(index, "Hwange");
+  const [cowdray] = findPlaces(index, "Cowdray Park, Bulawayo");
+  const feed = { ...current, notices: [{ ...notice, areas: ["Cowdray Park"] }] };
+  assert.equal(decision(feed, bulawayo), "possible");
+  assert.equal(decision(feed, cowdray), "listed");
+  assert.equal(decision(feed, hwange), "clear-list");
+  assert.equal(
+    decision({ ...current, notices: [{ ...notice, areas: ["Bulawayo suburbs"] }] }, cowdray),
+    "possible",
+  );
+  assert.equal(
+    decision({ ...current, notices: [{ ...notice, areas: ["Hillside, Harare"] }] }, bulawayo),
+    "clear-list",
+  );
+});
+
+test("differentiate no cuts on either board from no local match in the chosen interval", () => {
+  const later = { ...notice, startsAt: after(10), endsAt: after(11), areas: ["Hwange"] };
+  const feed = { ...current, notices: [later] };
+  assert.equal(assessLocation(area, feed, now, 6).noticesInWindow, 0);
+  assert.equal(assessLocation(area, feed, now, 24).noticesInWindow, 1);
+  assert.equal(assessLocation(area, feed, now, 24).status, "clear-list");
+});
+
+test("a stale ZESA empty-state marker cannot hide other text or an image", () => {
+  const html = readFileSync("tests/fixtures/zesa-notices.html", "utf8");
+  for (const extra of ["Supply interruption in Hwange", '<img src="notice.png">']) {
+    const changed = html.replace(/<\/section>\s*$/, extra + "</section>");
+    assert.notEqual(changed, html);
+    assert.equal(zesaNeedsReview(changed), true);
+  }
+});
+
+test("operational wording is consistently picked up by discovery and validation", () => {
+  const html = readFileSync("tests/fixtures/ai-zetdc.html", "utf8");
+  for (const wording of ["Power cuts", "Power disruption", "Loss of power", "Blackout", "Outages"]) {
+    const title = wording + " in Hwange";
+    const [listing] = listings(
+      "zetdc",
+      html.replace("North East Network Rehabilitation Project ESIA", title),
+      now,
+    );
+    assert.equal(listing?.title, title);
+    const input = {
+      source: "zetdc" as const,
+      url: listing.url,
+      publishedAt: listing.publishedAt,
+      text: title + " 2026-12-13 from 07:00 to 12:00",
+    };
+    const result = validateNotice(input, {
+      type: "maintenance",
+      areas: ["Hwange"],
+      startsAt: "2026-12-13T07:00:00+02:00",
+      endsAt: "2026-12-13T12:00:00+02:00",
+      allocationBcm: null,
+      allocationYear: null,
+      needsReview: false,
+    });
+    assert.equal(result?.needsReview, false);
+  }
+});
+
 test("a changed ZESA notice grid is distinct from the explicit empty state", () => {
   const html = readFileSync("tests/fixtures/zesa-notices.html", "utf8");
   assert.equal(zesaNeedsReview(html), false);

@@ -8,8 +8,13 @@ export function zesaNeedsReview(raw: string): boolean {
   const $ = load(raw);
   const grid = $("section.notice-grid-section");
   check($(".notice-hero h1").text().trim() === "Notices" && grid.length === 1, "Missing ZESA notice grid");
+  const empty = grid.find(".empty-notice-state");
+  if (empty.length !== 1 || grid.find("article,a[href],time,.notice-card,img").length) return true;
+  const title = empty.find("h3");
+  if (title.length !== 1 || title.text().trim() !== "No notices match your search") return true;
+  title.remove();
+  const remaining = grid.text().replace(/\s+/g, " ").trim();
   return (
-    grid.find(".empty-notice-state h3").text().trim() !== "No notices match your search" ||
-    grid.find("article,a[href],time,.notice-card").length > 0
+    remaining !== "" && remaining !== "Try adjusting your search or check back later for new announcements."
   );
 }

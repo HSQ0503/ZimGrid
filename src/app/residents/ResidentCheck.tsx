@@ -73,7 +73,7 @@ function LocalResult({
   period: Period;
 }) {
   const result = assessLocation(place, feed, now, period);
-  const { status, named, possible } = result;
+  const { status, named, possible, noticesInWindow } = result;
   const message = {
     listed: [
       "Yes, a cut is listed",
@@ -81,11 +81,13 @@ function LocalResult({
     ],
     "clear-list": [
       "No cut listed",
-      "We found no matching cut in the notices we checked. Faults and unannounced cuts can still happen.",
+      noticesInWindow === 0
+        ? `We found no verified power cut notices for the next ${period} hours on either public page. This result is the same for every area.`
+        : `We checked ${noticesInWindow} ${noticesInWindow === 1 ? "notice" : "notices"} for the next ${period} hours. None matched ${place.name}.`,
     ],
     possible: [
       "Check the notice",
-      "A notice mentions a wider area or similar name. It may not cover your street.",
+      "A notice mentions a nearby area, a neighbourhood in this town or a similar name. Check whether it covers your street.",
     ],
     unknown: [
       "We can’t confirm",
@@ -104,7 +106,7 @@ function LocalResult({
         </ul>
       )}
       {status === "listed" && result.incomplete && <p>Other notices may be missing.</p>}
-      <p className={styles.hint}>We can’t verify whether your house has power.</p>
+      <p className={styles.hint}>Unannounced cuts can happen. We can’t verify power at your house.</p>
       <div className={styles.links}>
         <a href={utilityLinks.app}>
           ZETDC schedule app <GridIcon name="external" size={14} />
@@ -136,7 +138,10 @@ function CountryResult({ report, period, now }: { report: Report | null; period:
           ))}
         </ul>
       )}
-      <p className={styles.hint}>This is a national estimate. It cannot predict a cut at your home.</p>
+      <p className={styles.hint}>
+        This estimate is the same across Zimbabwe. It is based on undated generation figures and cannot
+        predict a cut at your home.
+      </p>
     </section>
   );
 }
